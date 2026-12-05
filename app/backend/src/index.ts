@@ -1,13 +1,10 @@
-import express, {
-  type NextFunction,
-  type Request,
-  type Response,
-} from 'express'
+import express, { type Request, type Response } from 'express'
 import { constants } from 'node:http2'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import routes from './routes'
+import { notFoundHandler, errorHandler } from './middlewares'
 import { prisma } from './config/client'
 import { BACKEND_HOST, BACKEND_PORT } from './config'
 
@@ -44,33 +41,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 // Router central de la API
 app.use('/api', routes)
 
-// Manejador de rutas no encontradas (404)
-app.use((req: Request, res: Response) => {
-  res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-    success: false,
-    message: `Ruta no encontrada: ${req.method} ${req.originalUrl}`,
-  })
-})
-
-// Middleware global de manejo de errores
-app.use(
-  (
-    err: Error & { status?: number; statusCode?: number },
-    _req: Request,
-    res: Response,
-    _next: NextFunction,
-  ) => {
-    console.error('Error no controlado:', err)
-    const statusCode =
-      err.statusCode ?? err.status ?? constants.HTTP_STATUS_INTERNAL_SERVER_ERROR
-
-    res.status(statusCode).json({
-      success: false,
-      message: err.message || 'Error interno del servidor',
-      ...(process.env.NODE_ENV !== 'production' ? { stack: err.stack } : {}),
-    })
-  },
-)
+// Middlewares de manejo de rutas no encontradas (404) y errores globales
+app.use(notFoundHandler)
+app.use(errorHandler)
 
 app.listen(BACKEND_PORT, () => {
   console.log(`server is running at http://${BACKEND_HOST}:${BACKEND_PORT}`)
