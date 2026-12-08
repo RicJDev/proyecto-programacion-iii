@@ -12,6 +12,7 @@ import shipmentsRoutes from './shipments.routes'
 import statsRoutes from './stats.routes'
 import docsRoutes from './docs.routes'
 import healthRoutes from './health.routes'
+import vaccineRoutes from './vaccines.routes'
 
 const router = Router()
 
@@ -28,5 +29,6 @@ router.use('/shipments', shipmentsRoutes)
 router.use('/stats', statsRoutes)
 router.use('/docs', docsRoutes)
 router.use('/health', healthRoutes)
+router.use('/vaccines', vaccineRoutes)
 
 export default router
