@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import authRoutes from './auth.routes'
 import userRoutes from './users.routes'
+import docsRoutes from './docs.routes'
+import healthRoutes from './health.routes'
 
 // Futuros módulos de rutas:
 // import centersRoutes from './centers.routes'
@@ -12,6 +14,8 @@ const router = Router()
 // Módulos activos
 router.use('/auth', authRoutes)
 router.use('/users', userRoutes)
+router.use('/docs', docsRoutes)
+router.use('/health', healthRoutes)
 
 // Futuros módulos por montar:
 // router.use('/centers', centersRoutes)
