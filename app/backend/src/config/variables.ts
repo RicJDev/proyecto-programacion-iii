@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { resolve } from 'node:path'
 
 export const OPEN_API_PATH = resolve(__dirname, "../../openapi.yaml")
-export const ADMIN_ROLE = 'admin_master'
+export const ADMIN_ROLE = 'admin_maestro'
 
 export const BACKEND_HOST = process.env.BACKEND_HOST ?? 'localhost'
 export const BACKEND_PORT = process.env.BACKEND_PORT ?? 5000
