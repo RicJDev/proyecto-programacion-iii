@@ -22,6 +22,62 @@ components:
       schema:
         type: string
         example: "Bearer {{token}}"
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - role
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+      required:
+        - name
+        - email
+        - password
+        - role
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+      required:
+        - name
+        - email
+        - role
 security:
   - bearerAuth: []
 paths:
@@ -134,17 +190,7 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                    name:
-                      type: string
-                    email:
-                      type: string
-                      format: email
-                    role:
-                      type: string
+                  $ref: "#/components/schemas/User"
               example:
                 - id: usr_001
                   name: Administrador SINACIM
@@ -154,6 +200,22 @@ paths:
                   name: Carlos Ramírez
                   email: carlos.ramirez@sinacim.gob
                   role: doctor
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
     post:
       summary: Create user
       tags:
@@ -165,17 +227,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                role:
-                  type: string
+              $ref: "#/components/schemas/CreateUserRequest"
             example:
               name: Carlos Ramírez
               email: carlos.ramirez@sinacim.gob
@@ -187,22 +239,44 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                  name:
-                    type: string
-                  email:
-                    type: string
-                    format: email
-                  role:
-                    type: string
+                $ref: "#/components/schemas/User"
               example:
                 id: usr_004
                 name: Carlos Ramírez
                 email: carlos.ramirez@sinacim.gob
                 role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El nombre es requerido
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "409":
+          description: 409 Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email already in use
   "/users/{userId}":
     parameters:
       - name: userId
@@ -222,31 +296,42 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                  name:
-                    type: string
-                  email:
-                    type: string
-                    format: email
-                  role:
-                    type: string
+                $ref: "#/components/schemas/User"
               example:
                 id: usr_002
                 name: Carlos Ramírez
                 email: carlos.ramirez@sinacim.gob
                 role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Invalid user id
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
         "404":
           description: 404 Not Found
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
+                $ref: "#/components/schemas/Error"
               example:
                 error: User not found
     put:
@@ -258,15 +343,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                role:
-                  type: string
+              $ref: "#/components/schemas/UpdateUserRequest"
             example:
               name: Carlos Ramírez Actualizado
               email: carlos.ramirez@sinacim.gob
@@ -277,22 +354,52 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                  name:
-                    type: string
-                  email:
-                    type: string
-                    format: email
-                  role:
-                    type: string
+                $ref: "#/components/schemas/User"
               example:
                 id: usr_002
                 name: Carlos Ramírez Actualizado
                 email: carlos.ramirez@sinacim.gob
                 role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Datos inválidos
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: User not found
+        "409":
+          description: 409 Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email already in use
     delete:
       summary: Delete user
       tags:
@@ -309,6 +416,38 @@ paths:
                     type: string
               example:
                 message: User deleted
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Invalid user id
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: User not found
   /persons:
     get:
       summary: List persons
