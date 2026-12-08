@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import swaggerUi from 'swagger-ui-express'
-import { OPEN_API_PATH } from '../config/variables'
+import { OPEN_API_PATH } from '../config/'
 
 import YAML from 'yamljs'
 

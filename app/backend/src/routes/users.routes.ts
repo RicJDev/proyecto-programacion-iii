@@ -7,15 +7,16 @@ import {
   deleteUser,
 } from '../controllers/user'
 import { authenticate, hasPermission } from '../middlewares'
+import { ADMIN_ROLE } from '../config'
 
 const router = Router()
 
 router.use(authenticate)
 
-router.get('/', hasPermission('admin', 'users:read'), getUsers)
-router.post('/', hasPermission('admin', 'users:create'), createUser)
-router.get('/:userId', hasPermission('admin', 'users:read'), getUserById)
-router.put('/:userId', hasPermission('admin', 'users:update'), updateUser)
-router.delete('/:userId', hasPermission('admin', 'users:delete'), deleteUser)
+router.get('/', hasPermission(ADMIN_ROLE, 'users:read'), getUsers)
+router.post('/', hasPermission(ADMIN_ROLE, 'users:create'), createUser)
+router.get('/:userId', hasPermission(ADMIN_ROLE, 'users:read'), getUserById)
+router.put('/:userId', hasPermission(ADMIN_ROLE, 'users:update'), updateUser)
+router.delete('/:userId', hasPermission(ADMIN_ROLE, 'users:delete'), deleteUser)
 
 export default router
