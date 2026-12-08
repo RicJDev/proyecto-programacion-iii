@@ -1,6 +1,10 @@
 import express, { type Request, type Response } from 'express'
 import { constants } from 'node:http2'
 import cors from 'cors'
+import path from 'path'
+import swaggerUi from 'swagger-ui-express'
+import YAML from 'yamljs'
+import apiRoutes from './routes/api.routes'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import routes from './routes'
@@ -9,11 +13,15 @@ import { prisma } from './config/client'
 import { BACKEND_HOST, BACKEND_PORT } from './config'
 
 const app = express()
+const openapiPath = path.resolve(__dirname, '../../../docs/openapi.yaml')
+const openapiSpec = YAML.load(openapiPath)
 
 app.use(helmet())
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec))
+app.use('/api', apiRoutes)
 
 // Endpoint de estado de la API y conexión con MariaDB
 app.get('/api/health', async (_req: Request, res: Response) => {
@@ -47,4 +55,5 @@ app.use(errorHandler)
 
 app.listen(BACKEND_PORT, () => {
   console.log(`server is running at http://${BACKEND_HOST}:${BACKEND_PORT}`)
+  console.log(`docs at http://${BACKEND_HOST}:${BACKEND_PORT}/api/docs`)
 })
