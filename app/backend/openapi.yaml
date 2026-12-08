@@ -3,27 +3,8 @@ info:
   title: SINACINM API
   version: 1.0.0
   description: |-
-    API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, carnets de vacunación (con sus dosis) y estadísticas.
+    API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis) y estadísticas.
 
-    ## Cómo empezar
-
-    1. Selecciona el entorno **SINACIMN Local** (o apunta `baseUrl` al mock local "SINACIM API Mock").
-
-    2. Ejecuta `Auth > Login`. El token se guarda automáticamente en la variable `token`.
-
-    3. El resto de requests (excepto `Auth > Login` y `GET /vaccine-cards/{vaccineCardCode}`) usan autenticación Bearer `{{token}}`.
-
-    ## Variables de entorno
-
-    - `baseUrl` y `apiPrefix`: forman la URL base (por defecto `http://localhost:5000/api`).
-
-    - `token`: JWT obtenido en el login.
-
-    - `userId`, `personId`, `healthCenterId`, `vaccineCardCode`, `batchCode`: se rellenan al crear/consultar recursos y se usan en los requests de detalle, actualización y eliminación.
-
-    ## Carpetas
-
-    Auth, Users, Persons, Health Centers, Vaccine Cards y Statistics.
 servers:
   - url: "http://localhost:5000/api"
 components:
