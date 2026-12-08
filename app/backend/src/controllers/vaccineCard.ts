@@ -6,6 +6,7 @@ import {
   updateVaccineCardSchema,
   addDoseSchema,
 } from '../schemas/vaccineCard.schema'
+import { decreaseStock, StockError } from '../services/inventory'
 
 function firstZodError(error: { issues: { message: string }[] }) {
   return error.issues[0]?.message ?? 'Datos inválidos'
@@ -265,29 +266,34 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     return
   }
 
-  let batch = await prisma.batch.findFirst({
+  const batch = await prisma.batch.findFirst({
     where: { lotNumber: parsed.data.batch, idVaccine: vaccine.id },
     select: { id: true, lotNumber: true },
   })
   if (!batch) {
-    batch = await prisma.batch.create({
-      data: {
-        lotNumber: parsed.data.batch,
-        idVaccine: vaccine.id,
-        expirationDate: new Date('2030-12-31'),
-      },
-      select: { id: true, lotNumber: true },
-    })
+    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Batch not found' })
+    return
   }
 
-  await prisma.immunization.create({
-    data: {
-      idVaccineCard: card.id,
-      idBatch: batch.id,
-      idHealthCenter: healthCenterId,
-      dateTime: parsed.data.appliedAt,
-    },
-  })
+  try {
+    await prisma.$transaction(async (tx) => {
+      await decreaseStock(tx, healthCenterId, batch.id, 1)
+      await tx.immunization.create({
+        data: {
+          idVaccineCard: card.id,
+          idBatch: batch.id,
+          idHealthCenter: healthCenterId,
+          dateTime: parsed.data.appliedAt,
+        },
+      })
+    })
+  } catch (err) {
+    if (err instanceof StockError) {
+      res.status(err.statusCode).json({ error: err.message })
+      return
+    }
+    throw err
+  }
 
   const updated = await prisma.vaccineCard.findUniqueOrThrow({
     where: { code },
