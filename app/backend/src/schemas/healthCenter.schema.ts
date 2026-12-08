@@ -2,11 +2,8 @@ import { z } from 'zod'
 
 export const createHealthCenterSchema = z.object({
   name: z.string().trim().min(1, 'El nombre es requerido'),
-  code: z.string().trim().min(1, 'El código es requerido'),
   address: z.string().trim().min(1, 'La dirección es requerida'),
-  phone: z.string().trim().optional(),
-  state: z.string().trim().min(1, 'El estado es requerido'),
-  idParish: z.coerce.number().int().positive().optional(),
+  idParish: z.coerce.number().int().positive('idParish inválido'),
 })
 
 export const updateHealthCenterSchema = createHealthCenterSchema

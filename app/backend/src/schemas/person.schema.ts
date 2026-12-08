@@ -2,11 +2,13 @@ import { z } from 'zod'
 
 export const createPersonSchema = z.object({
   firstName: z.string().trim().min(1, 'El nombre es requerido'),
+  secondName: z.string().trim().optional().nullable(),
   lastName: z.string().trim().min(1, 'El apellido es requerido'),
-  documentId: z.string().trim().min(1, 'El documento es requerido'),
-  birthDate: z.coerce.date({ message: 'La fecha de nacimiento es inválida' }),
-  gender: z.string().trim().min(1, 'El género es requerido'),
-  address: z.string().trim().optional(),
+  secondLastName: z.string().trim().optional().nullable(),
+  identificationNumber: z.string().trim().optional().nullable(),
+  birthday: z.coerce.date({ message: 'La fecha de nacimiento es inválida' }),
+  genre: z.string().trim().min(1, 'El género es requerido'),
+  weight: z.coerce.number().nonnegative().optional(),
 })
 
 export const updatePersonSchema = createPersonSchema

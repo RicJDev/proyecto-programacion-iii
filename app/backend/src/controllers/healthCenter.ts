@@ -13,8 +13,7 @@ function firstZodError(error: { issues: { message: string }[] }) {
 function parseId(raw: string | string[] | undefined) {
   const value = Array.isArray(raw) ? raw[0] : raw
   if (value === undefined) return null
-  const normalized = value.startsWith('hc_') ? value.slice(3) : value
-  const id = Number(normalized)
+  const id = Number(value)
   if (!Number.isInteger(id) || id <= 0) return null
   return id
 }
@@ -23,47 +22,28 @@ type HCWithParish = {
   id: number
   name: string
   address: string
+  idParish: number
   parish: {
     name: string
-    municipality: { state: { name: string } }
+    municipality: { name: string; state: { name: string } }
   }
 }
 
 function formatHC(hc: HCWithParish) {
   return {
-    id: `hc_${String(hc.id).padStart(3, '0')}`,
+    id: hc.id,
     name: hc.name,
-    code: `CS-${String(hc.id).padStart(4, '0')}`,
-    state: hc.parish.municipality.state.name,
-  }
-}
-
-function formatHCDetail(hc: HCWithParish) {
-  return {
-    ...formatHC(hc),
     address: hc.address,
-    phone: '',
+    idParish: hc.idParish,
+    parish: hc.parish.name,
+    municipality: hc.parish.municipality.name,
+    state: hc.parish.municipality.state.name,
   }
 }
 
 const include = {
   parish: { include: { municipality: { include: { state: true } } } },
 } as const
-
-async function resolveParishId(stateName: string, idParish?: number) {
-  if (idParish) {
-    const parish = await prisma.parish.findUnique({
-      where: { id: idParish },
-      select: { id: true },
-    })
-    return parish?.id ?? null
-  }
-  const parish = await prisma.parish.findFirst({
-    where: { municipality: { state: { name: { equals: stateName } } } },
-    select: { id: true },
-  })
-  return parish?.id ?? null
-}
 
 export async function createHealthCenter(
   req: Request,
@@ -77,24 +57,24 @@ export async function createHealthCenter(
     return
   }
 
-  const { name, address, state, idParish } = parsed.data
-  const parishId = await resolveParishId(state, idParish)
-  if (!parishId) {
+  const { name, address, idParish } = parsed.data
+  const parish = await prisma.parish.findUnique({
+    where: { id: idParish },
+    select: { id: true },
+  })
+  if (!parish) {
     res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'No se encontró una parroquia para el estado indicado',
+      error: 'Parish not found',
     })
     return
   }
 
   const created = await prisma.healthCenter.create({
-    data: { name, address, idParish: parishId },
+    data: { name, address, idParish },
     include,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json({
-    ...formatHCDetail(created),
-    phone: parsed.data.phone ?? '',
-  })
+  res.status(constants.HTTP_STATUS_CREATED).json(formatHC(created))
 }
 
 export async function getHealthCenters(
@@ -128,7 +108,7 @@ export async function getHealthCenterById(
     return
   }
 
-  res.status(constants.HTTP_STATUS_OK).json(formatHCDetail(center))
+  res.status(constants.HTTP_STATUS_OK).json(formatHC(center))
 }
 
 export async function updateHealthCenter(
@@ -162,25 +142,25 @@ export async function updateHealthCenter(
     return
   }
 
-  const { name, address, state, idParish } = parsed.data
-  const parishId = await resolveParishId(state, idParish)
-  if (!parishId) {
+  const { name, address, idParish } = parsed.data
+  const parish = await prisma.parish.findUnique({
+    where: { id: idParish },
+    select: { id: true },
+  })
+  if (!parish) {
     res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'No se encontró una parroquia para el estado indicado',
+      error: 'Parish not found',
     })
     return
   }
 
   const updated = await prisma.healthCenter.update({
     where: { id },
-    data: { name, address, idParish: parishId },
+    data: { name, address, idParish },
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json({
-    ...formatHCDetail(updated),
-    phone: parsed.data.phone ?? '',
-  })
+  res.status(constants.HTTP_STATUS_OK).json(formatHC(updated))
 }
 
 export async function deleteHealthCenter(

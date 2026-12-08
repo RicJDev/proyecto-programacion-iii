@@ -12,7 +12,7 @@ function formatUser(user: {
   roles: { name: string }[]
 }) {
   return {
-    id: String(user.id),
+    id: user.id,
     name: user.name,
     email: user.email,
     role: user.roles[0]?.name ?? '',

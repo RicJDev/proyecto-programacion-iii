@@ -11,9 +11,8 @@ function firstZodError(error: { issues: { message: string }[] }) {
   return error.issues[0]?.message ?? 'Datos inválidos'
 }
 
-function parseNumericId(raw: string, prefix: string) {
-  const normalized = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw
-  const id = Number(normalized)
+function parseNumericId(raw: number | string) {
+  const id = typeof raw === 'number' ? raw : Number(raw)
   if (!Number.isInteger(id) || id <= 0) return null
   return id
 }
@@ -38,13 +37,13 @@ function mapDose(im: ImmunizationWithBatch) {
     doseNumber: 1,
     appliedAt: formatDateTime(im.dateTime),
     batch: im.batch.lotNumber,
-    healthCenterId: `hc_${String(im.healthCenterId).padStart(3, '0')}`,
+    healthCenterId: im.healthCenterId,
   }
 }
 
 function deriveHealthCenterId(immunizations: { healthCenterId: number }[]) {
   const last = immunizations[immunizations.length - 1]
-  return last ? `hc_${String(last.healthCenterId).padStart(3, '0')}` : ''
+  return last ? last.healthCenterId : null
 }
 
 const cardInclude = {
@@ -58,7 +57,7 @@ const cardInclude = {
 function formatCard(card: any) {
   return {
     code: card.code,
-    personId: `per_${String(card.idPerson).padStart(3, '0')}`,
+    personId: card.idPerson,
     healthCenterId: deriveHealthCenterId(card.immunizations),
     issuedAt: formatDate(card.emissionDate),
     status: card.status,
@@ -72,7 +71,7 @@ function formatCard(card: any) {
 function formatCardList(card: any) {
   return {
     code: card.code,
-    personId: `per_${String(card.idPerson).padStart(3, '0')}`,
+    personId: card.idPerson,
     healthCenterId: deriveHealthCenterId(card.immunizations),
     status: card.status,
     doses: (card.immunizations as ImmunizationWithBatch[]).map((im, idx) => ({
@@ -105,8 +104,8 @@ export async function createVaccineCard(req: Request, res: Response): Promise<vo
     return
   }
 
-  const personId = parseNumericId(parsed.data.personId, 'per_')
-  const healthCenterId = parseNumericId(parsed.data.healthCenterId, 'hc_')
+  const personId = parseNumericId(parsed.data.personId)
+  const healthCenterId = parseNumericId(parsed.data.healthCenterId)
   if (!personId || !healthCenterId) {
     res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
       error: 'personId o healthCenterId inválido',
@@ -145,7 +144,7 @@ export async function createVaccineCard(req: Request, res: Response): Promise<vo
 
   res.status(constants.HTTP_STATUS_CREATED).json({
     ...formatCard(created),
-    healthCenterId: parsed.data.healthCenterId,
+    healthCenterId,
   })
 }
 
@@ -182,7 +181,7 @@ export async function updateVaccineCard(req: Request, res: Response): Promise<vo
     return
   }
 
-  const healthCenterId = parseNumericId(parsed.data.healthCenterId, 'hc_')
+  const healthCenterId = parseNumericId(parsed.data.healthCenterId)
   if (!healthCenterId) {
     res.status(constants.HTTP_STATUS_BAD_REQUEST).json({ error: 'healthCenterId inválido' })
     return
@@ -208,8 +207,8 @@ export async function updateVaccineCard(req: Request, res: Response): Promise<vo
 
   res.status(constants.HTTP_STATUS_OK).json({
     code: updated.code,
-    personId: `per_${String(updated.idPerson).padStart(3, '0')}`,
-    healthCenterId: parsed.data.healthCenterId,
+    personId: updated.idPerson,
+    healthCenterId,
     status: updated.status,
     doses: (updated.immunizations as unknown as ImmunizationWithBatch[]).map((im, idx) => ({ ...mapDose(im), doseNumber: idx + 1 })),
   })
@@ -247,7 +246,7 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     return
   }
 
-  const healthCenterId = parseNumericId(parsed.data.healthCenterId, 'hc_')
+  const healthCenterId = parseNumericId(parsed.data.healthCenterId)
   if (!healthCenterId) {
     res.status(constants.HTTP_STATUS_BAD_REQUEST).json({ error: 'healthCenterId inválido' })
     return

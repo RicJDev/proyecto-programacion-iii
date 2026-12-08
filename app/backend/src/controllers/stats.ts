@@ -40,9 +40,7 @@ export async function getCoverage(req: Request, res: Response): Promise<void> {
     where: {
       batch: { vaccine: { name: { equals: vaccine } } },
       ...(Object.keys(dateFilter).length ? { dateTime: dateFilter } : {}),
-      ...(healthCenterIdRaw
-        ? { idHealthCenter: Number(healthCenterIdRaw.replace(/^hc_/, '')) || -1 }
-        : {}),
+      ...(healthCenterIdRaw ? { idHealthCenter: Number(healthCenterIdRaw) || -1 } : {}),
       ...(state || municipality || parish
         ? {
             healthCenter: {
@@ -150,9 +148,8 @@ export async function getHealthCentersByBatch(
   const byCenter = new Map<
     number,
     {
-      id: string
+      id: number
       name: string
-      code: string
       state: string
       parish: string
       dosesApplied: number
@@ -166,9 +163,8 @@ export async function getHealthCentersByBatch(
       current.dosesApplied += 1
     } else {
       byCenter.set(hc.id, {
-        id: `hc_${String(hc.id).padStart(3, '0')}`,
+        id: hc.id,
         name: hc.name,
-        code: `CS-${String(hc.id).padStart(4, '0')}`,
         state: hc.parish.municipality.state.name,
         parish: hc.parish.name,
         dosesApplied: 1,
