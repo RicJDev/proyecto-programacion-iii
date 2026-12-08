@@ -145,36 +145,6 @@ paths:
                     type: string
               example:
                 error: Invalid credentials
-  /auth/logout:
-    post:
-      summary: Logout
-      tags:
-        - Auth
-      parameters:
-        - $ref: "#/components/parameters/AuthorizationHeader"
-      responses:
-        "200":
-          description: 200 OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-              example:
-                message: Sesión cerrada exitosamente
-        "401":
-          description: 401 Unauthorized
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-              example:
-                error: Token de autenticación requerido
   /users:
     get:
       summary: List users
