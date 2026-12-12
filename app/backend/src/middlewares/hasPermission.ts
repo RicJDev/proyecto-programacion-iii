@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { constants } from 'node:http2'
-import { prisma } from '../config/client'
+import { prisma } from '@config/client'
 
 function normalize(value: string) {
   return value.trim().toLowerCase()

@@ -2,9 +2,9 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
-import routes from './routes'
-import { notFoundHandler, errorHandler } from './middlewares'
-import { BACKEND_HOST, BACKEND_PORT } from './config'
+import routes from '@api'
+import { notFoundHandler, errorHandler } from '@middlewares'
+import { BACKEND_HOST, BACKEND_PORT } from '@config'
 
 const app = express()
 
