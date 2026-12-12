@@ -13,15 +13,16 @@ COPY --from=deps /app/app/backend/node_modules ./app/backend/node_modules
 COPY app/backend/ ./app/backend/
 WORKDIR /app/app/backend
 ENV DB_URL="mysql://build:build@localhost:3306/build"
+ENV NODE_ENV=production
 RUN pnpm exec prisma generate
 RUN pnpm run build
-RUN CI=true pnpm prune --prod
 
 FROM base AS runner
 ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/app/backend ./app/backend
 WORKDIR /app/app/backend
-COPY --from=builder /app/app/backend/node_modules ./node_modules
-COPY --from=builder /app/app/backend/package.json ./package.json
-COPY --from=builder /app/app/backend/dist ./dist
+RUN chmod +x ./docker-entrypoint.sh
 EXPOSE 5000
-CMD ["node", "dist/index.js"]
+ENTRYPOINT ["./docker-entrypoint.sh"]
