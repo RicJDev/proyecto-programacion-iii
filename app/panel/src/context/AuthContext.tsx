@@ -1,103 +1,100 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import type { UserSession } from '../types/models';
-import { ROLE_PERMISSIONS, type Permission, type UserRole } from '../types/permissions';
-import { DEMO_USERS } from '../data/mockData';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import { login as loginRequest } from '../lib/api'
+import type { AuthSession, LoginCredentials } from '../types/auth'
+import { PERMISSIONS, type Permission } from '../types/permissions'
 
-interface AuthContextType {
-  user: UserSession | null;
-  role: UserRole | null;
-  login: (email: string, password?: string) => boolean;
-  switchRole: (newRole: UserRole) => void;
-  logout: () => void;
-  hasPermission: (permission: Permission) => boolean;
+interface AuthContextValue {
+  user: AuthSession['user'] | null
+  isAuthenticated: boolean
+  login: (credentials: LoginCredentials) => Promise<void>
+  logout: () => void
+  hasPermission: (permission: Permission) => boolean
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
-const STORAGE_KEY = 'vacunacion_auth_user';
+const STORAGE_KEY = 'sinacimn.session.v1'
+
+const AUTH_BYPASS = import.meta.env.VITE_AUTH_BYPASS === 'true'
+
+const BYPASS_SESSION: AuthSession = {
+  token: 'dev-bypass',
+  user: {
+    id: 0,
+    name: 'Desarrollador',
+    email: 'dev@local',
+    role: 'admin_maestro',
+    permissions: Object.values(PERMISSIONS),
+  },
+}
+
+function readStoredSession(): AuthSession | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as AuthSession) : null
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserSession | null>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore
-    }
-    // Default con el Administrador Maestro para tener acceso inicial completo
-    return DEMO_USERS.admin_maestro;
-  });
+  const [session, setSession] = useState<AuthSession | null>(() =>
+    AUTH_BYPASS ? BYPASS_SESSION : readStoredSession(),
+  )
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    if (AUTH_BYPASS) return
+
+    if (session) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY)
     }
-  }, [user]);
+  }, [session])
 
-  function login(email: string): boolean {
-    const normalized = email.trim().toLowerCase();
-    const foundRole = (Object.keys(DEMO_USERS) as UserRole[]).find(
-      (r) => DEMO_USERS[r].email.toLowerCase() === normalized
-    );
+  const login = useCallback(async (credentials: LoginCredentials) => {
+    const result = await loginRequest(credentials)
+    setSession({ token: result.token, user: result.user })
+  }, [])
 
-    if (foundRole) {
-      setUser(DEMO_USERS[foundRole]);
-      return true;
-    }
+  const logout = useCallback(() => {
+    if (AUTH_BYPASS) return
+    setSession(null)
+  }, [])
 
-    // Fallback: Si ingresa cualquier otro correo, se asigna como personal inmunizador por defecto
-    setUser({
-      id: 'usr-custom-' + Math.random().toString(36).slice(2, 6),
-      name: normalized.split('@')[0],
-      email: normalized,
-      role: 'personal_inmunizador',
-      cedula: 'V-00000000',
-      region: 'Miranda',
-      centroSalud: 'Ambulatorio La Victoria',
-      permissions: ROLE_PERMISSIONS.personal_inmunizador,
-    });
-    return true;
-  }
+  const hasPermission = useCallback(
+    (permission: Permission) =>
+      session?.user.permissions.includes(permission) ?? false,
+    [session],
+  )
 
-  function switchRole(newRole: UserRole) {
-    if (DEMO_USERS[newRole]) {
-      setUser(DEMO_USERS[newRole]);
-    }
-  }
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user: session?.user ?? null,
+      isAuthenticated: session !== null,
+      login,
+      logout,
+      hasPermission,
+    }),
+    [session, login, logout, hasPermission],
+  )
 
-  function logout() {
-    setUser(null);
-  }
-
-  function hasPermission(permission: Permission): boolean {
-    if (!user) return false;
-    return user.permissions.includes(permission);
-  }
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        role: user ? user.role : null,
-        login,
-        switchRole,
-        logout,
-        hasPermission,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 // oxlint-disable-next-line react/only-export-components
-export function useAuth() {
-  const context = useContext(AuthContext);
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext)
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('useAuth debe usarse dentro de un AuthProvider')
   }
-  return context;
+  return context
 }
-

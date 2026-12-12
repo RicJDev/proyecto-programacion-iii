@@ -1,18 +1,6 @@
 @import 'tailwindcss';
 
-/*
- * ─────────────────────────────────────────────────────────────
- *  TEMA CENTRALIZADO — Sistema Nacional de Vacunas
- *  Los tokens declarados en `@theme inline` se emiten como
- *  variables CSS en `:root`, por lo que quedan disponibles
- *  tanto para las utilidades de Tailwind (bg-primary,
- *  border-border, text-surface-text...) como para cualquier
- *  estilo CSS personalizado.
- * ─────────────────────────────────────────────────────────────
- */
-
 :root {
-  /* ── Color institucional ─────────────────────────────── */
   --sys-primary: #1e40af;
   --sys-primary-hover: #1e3a8a;
   --sys-primary-active: #172f6e;
@@ -45,7 +33,6 @@
   --sys-info: #0369a1;
   --sys-info-soft: #e6f2fa;
 
-  /* ── Tipografía ──────────────────────────────────────── */
   --sys-font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
@@ -53,7 +40,6 @@
 }
 
 @theme inline {
-  /* Paleta */
   --color-primary: var(--sys-primary);
   --color-primary-hover: var(--sys-primary-hover);
   --color-primary-active: var(--sys-primary-active);
@@ -86,11 +72,9 @@
   --color-info: var(--sys-info);
   --color-info-soft: var(--sys-info-soft);
 
-  /* Tipografía */
   --font-sans: var(--sys-font-sans);
   --font-mono: var(--sys-font-mono);
 
-  /* Bordes rectos: se anula por completo la escala de radii */
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;

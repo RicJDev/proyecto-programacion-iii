@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { cn } from '../../lib/cn'
 
 export type ButtonVariant =
   | 'primary'
@@ -8,7 +9,8 @@ export type ButtonVariant =
   | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   iconLeft?: ReactNode
@@ -16,7 +18,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-none border font-semibold uppercase tracking-wider transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer'
+  'inline-flex items-center justify-center gap-2 border font-semibold uppercase tracking-wider transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
@@ -25,7 +27,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
     'border-secondary bg-secondary text-secondary-foreground hover:bg-secondary-hover',
   outline:
     'border-border-strong bg-surface text-surface-text hover:border-secondary hover:bg-surface-alt',
-  danger: 'border-danger bg-danger text-white hover:bg-danger/85',
+  danger: 'border-danger bg-danger text-primary-foreground hover:opacity-90',
   ghost:
     'border-transparent bg-transparent text-secondary hover:bg-secondary-soft',
 }
@@ -41,7 +43,7 @@ export function Button({
   size = 'md',
   iconLeft,
   iconRight,
-  className = '',
+  className,
   type = 'button',
   children,
   ...rest
@@ -49,7 +51,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
       {...rest}
     >
       {iconLeft}
