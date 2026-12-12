@@ -9,7 +9,7 @@ services:
       MARIADB_DATABASE: ${DB_NAME:-vacunas}
       MARIADB_USER: ${DB_USER:-vacunas}
       MARIADB_PASSWORD: ${DB_PASSWORD:-vacunas}
-      MARIADB_USER_HOST: ${DB_HOST:-localhost}
+      MARIADB_USER_HOST: ${DB_HOST:-db}
     ports:
       - '${DB_PORT:-3306}:3306'
     volumes:
@@ -20,19 +20,6 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-
-  phpmyadmin:
-    image: phpmyadmin:5
-    restart: unless-stopped
-    environment:
-      PMA_HOST: ${DB_HOST:-localhost}
-      PMA_PORT: ${DB_PORT:-3306}
-      UPLOAD_LIMIT: ${UPLOAD_LIMIT:-64M}
-    ports:
-      - '${PHPMYADMIN_PORT:-8080}:80'
-    depends_on:
-      db:
-        condition: service_healthy
 
   backend:
     build:
@@ -45,11 +32,14 @@ services:
       BACKEND_PORT: ${BACKEND_PORT:-5000}
       DB_USER: ${DB_USER:-vacunas}
       DB_PASSWORD: ${DB_PASSWORD:-vacunas}
-      DB_HOST: ${DB_HOST:-localhost}
+      DB_HOST: ${DB_HOST:-db}
       DB_PORT: ${DB_PORT:-3306}
       DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root123}
       DB_NAME: ${DB_NAME:-vacunas}
-      DB_URL: mysql://${DB_USER}:${DB_PASSWORD}@{DB_HOST}:${DB_PORT}/${DB_NAME}
+      DB_URL: mysql://root:${DB_ROOT_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-cambiar_esta_clave_en_produccion}
+      ADMIN_INITIAL_EMAIL: ${ADMIN_INITIAL_EMAIL:-admin@salud.gob}
+      ADMIN_INITIAL_NAME: ${ADMIN_INITIAL_NAME:-Administrador Maestro}
     ports:
       - '${BACKEND_PORT:-5000}:5000'
     depends_on:

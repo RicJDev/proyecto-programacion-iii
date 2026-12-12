@@ -10,7 +10,6 @@ export {
   DB_URL,
   JWT_SECRET,
   JWT_EXPIRES_IN,
-  OPEN_API_PATH,
   ADMIN_ROLE
 } from './variables'
 export { prisma } from './client'

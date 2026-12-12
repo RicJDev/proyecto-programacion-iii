@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import { constants } from 'node:http2'
 import jwt from 'jsonwebtoken'
-import { JWT_SECRET } from '../config'
+import { JWT_SECRET } from '@config'
 
 export interface AuthPayload {
   sub: number
