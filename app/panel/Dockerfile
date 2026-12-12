@@ -13,7 +13,7 @@ COPY --from=deps /app/app/panel/node_modules ./app/panel/node_modules
 COPY app/panel/ ./app/panel/
 RUN pnpm --filter panel run build
 
-FROM nginx:alpine
-COPY --from=builder /app/app/panel/dist /usr/share/nginx/html
+FROM caddy:2-alpine
+COPY app/panel/Caddyfile /etc/caddy/Caddyfile
+COPY --from=builder /app/app/panel/dist /srv
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]

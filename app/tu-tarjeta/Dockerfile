@@ -13,7 +13,7 @@ COPY --from=deps /app/app/tu-tarjeta/node_modules ./app/tu-tarjeta/node_modules
 COPY app/tu-tarjeta/ ./app/tu-tarjeta/
 RUN pnpm --filter tu-tarjeta run build
 
-FROM nginx:alpine
-COPY --from=builder /app/app/tu-tarjeta/dist /usr/share/nginx/html
+FROM caddy:2-alpine
+COPY app/tu-tarjeta/Caddyfile /etc/caddy/Caddyfile
+COPY --from=builder /app/app/tu-tarjeta/dist /srv
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
