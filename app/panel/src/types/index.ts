@@ -1,32 +1,40 @@
-/** Identificadores de los perfiles/roles del sistema. */
-export type RoleId = 'ministerio' | 'sacs' | 'centro' | 'inmunizador'
-
-/** Roles operativos que pueden asignarse a un usuario del sistema. */
-export type SystemRole =
+export type UserRole =
   | 'Administrador Maestro'
   | 'Administrador Regional'
   | 'Administrador Local'
   | 'Personal Inmunizador'
 
-export type UserStatus = 'activo' | 'inactivo' | 'pendiente'
+export type Trend = 'up' | 'down' | 'stable'
+
+export type ActiveStatus = 'activo' | 'inactivo' | 'pendiente'
 
 export type CenterStatus = 'activo' | 'inactivo' | 'suspendido'
 
 export type InventoryStatus =
-  'disponible' | 'stock_bajo' | 'por_vencer' | 'vencido'
+  | 'disponible'
+  | 'stock_bajo'
+  | 'por_vencer'
+  | 'vencido'
 
 export type DocumentStatus = 'pendiente' | 'aprobado' | 'rechazado'
 
-export type Sex = 'M' | 'F'
+export type Sex = 'F' | 'M'
 
-export type TrendDirection = 'up' | 'down' | 'stable'
-
-/** Perfil de acceso simulado (Dev Role Switcher). */
 export interface RoleProfile {
-  id: RoleId
+  id: string
   label: string
   scope: string
   organization: string
+}
+
+export interface KpiMetric {
+  id: string
+  label: string
+  value: string
+  unit: string
+  trend: Trend
+  trendValue: string
+  hint: string
 }
 
 export interface SystemUser {
@@ -34,9 +42,9 @@ export interface SystemUser {
   fullName: string
   email: string
   document: string
-  role: SystemRole
+  role: UserRole
   region: string
-  status: UserStatus
+  status: ActiveStatus
   createdAt: string
   lastAccess: string
 }
@@ -101,20 +109,12 @@ export interface DocumentRecord {
   folio: string
   patientName: string
   document: string
-  type:
-    | 'Certificado de vacunación'
-    | 'Consentimiento informado'
-    | 'Comprobante de identidad'
+  type: string
   submittedAt: string
   status: DocumentStatus
 }
 
-export interface KpiMetric {
-  id: string
-  label: string
+export interface SelectOption {
   value: string
-  unit?: string
-  trend: TrendDirection
-  trendValue: string
-  hint: string
+  label: string
 }
