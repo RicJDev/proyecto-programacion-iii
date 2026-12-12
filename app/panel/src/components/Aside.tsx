@@ -1,11 +1,27 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { navigation } from '../config/navigation'
+import { useAuth } from '../context/AuthContext'
 import { SidebarSection } from './SidebarSection'
 import { SidebarLink } from './SidebarLink'
 
 export function Aside() {
+  const { hasPermission } = useAuth()
+
+  const visibleSections = useMemo(
+    () =>
+      navigation
+        .map((section) => ({
+          ...section,
+          items: section.items.filter((item) =>
+            hasPermission(item.permission),
+          ),
+        }))
+        .filter((section) => section.items.length > 0),
+    [hasPermission],
+  )
+
   const [openSection, setOpenSection] = useState<string | null>(
-    navigation[0]?.label ?? null,
+    visibleSections[0]?.label ?? null,
   )
 
   const toggleSection = (label: string) => {
@@ -13,13 +29,9 @@ export function Aside() {
   }
 
   return (
-    <aside className='flex flex-col w-64 border-r border-border bg-surface-alt gap-2 p-3'>
-      <header className='w-full border-b border-border flex flex-col items-center align-center'>
-        <h2 className=''>sinacimn</h2>
-      </header>
-
-      <nav className='flex flex-col gap-3'>
-        {navigation.map((section) => (
+    <aside className='w-64 border-r border-border bg-surface-alt p-3'>
+      <nav className='flex flex-col gap-2'>
+        {visibleSections.map((section) => (
           <SidebarSection
             key={section.label}
             label={section.label}
@@ -27,10 +39,7 @@ export function Aside() {
             onToggle={() => toggleSection(section.label)}
           >
             {section.items.map((item) => (
-              <SidebarLink
-                key={item.label}
-                to={item.to}
-              >
+              <SidebarLink key={item.label} to={item.to}>
                 {item.label}
               </SidebarLink>
             ))}
