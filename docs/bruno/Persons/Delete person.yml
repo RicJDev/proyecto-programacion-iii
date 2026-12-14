@@ -1,0 +1,52 @@
+info:
+  name: Delete person
+  type: http
+  seq: 5
+  tags:
+  - Persons
+http:
+  method: DELETE
+  url: '{{baseUrl}}/persons/:personId'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: personId
+    value: '{{personId}}'
+    type: path
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/persons/:personId'
+    method: DELETE
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: personId
+      value: '{{personId}}'
+      type: path
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "Person deleted",
+          "data": null
+        }

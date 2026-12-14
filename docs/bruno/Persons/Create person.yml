@@ -1,0 +1,70 @@
+info:
+  name: Create person
+  type: http
+  seq: 2
+  tags:
+  - Persons
+http:
+  method: POST
+  url: '{{baseUrl}}/persons'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  body:
+    type: json
+    data: "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Gómez\",\n  \"identificationNumber\": \"V-12345678\",\n  \"birthday\": \"2021-03-15\",\n  \"genre\": \"F\",\n  \"weight\": 0\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 201 Response
+  description: 201 Created
+  request:
+    url: '{{baseUrl}}/persons'
+    method: POST
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    body:
+      type: json
+      data: |-
+        {
+          "firstName": "Ana",
+          "lastName": "Gómez",
+          "documentId": "V-12345678",
+          "birthDate": "2021-03-15",
+          "gender": "F",
+          "address": "Av. Bolívar, Caracas"
+        }
+  response:
+    status: 201
+    statusText: Created
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "resource created successfully",
+          "data": {
+            "id": 3,
+            "firstName": "Ana",
+            "lastName": "Gómez",
+            "documentId": "V-12345678",
+            "birthDate": "2021-03-15",
+            "gender": "F",
+            "address": "Av. Bolívar, Caracas"
+          }
+        }
+runtime:
+  scripts:
+  - type: after-response
+    code: "const d = res.body?.data;\nif ((res.status === 200 || res.status === 201) && d?.id) {\n  bru.setEnvVar('personId', String(d.id));\n}"

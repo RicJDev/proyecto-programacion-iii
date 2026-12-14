@@ -1,0 +1,86 @@
+info:
+  name: List vaccine batches
+  type: http
+  seq: 1
+  tags:
+  - Inventory
+http:
+  method: GET
+  url: '{{baseUrl}}/batches'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: vaccineId
+    value: ''
+    type: query
+    disabled: true
+  - name: expiringBefore
+    value: ''
+    type: query
+    description: Fecha límite de expiración (YYYY-MM-DD)
+    disabled: true
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/batches'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: vaccineId
+      value: ''
+      type: query
+      disabled: true
+    - name: expiringBefore
+      value: ''
+      type: query
+      description: Fecha límite de expiración (YYYY-MM-DD)
+      disabled: true
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": [
+            {
+              "id": 0,
+              "vaccineId": 0,
+              "vaccine": {
+                "id": 0,
+                "name": "",
+                "type": ""
+              },
+              "lotNumber": "",
+              "expirationDate": ""
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "size": 1,
+            "totalElements": 1,
+            "totalPages": 1
+          }
+        }
+runtime:
+  scripts:
+  - type: after-response
+    code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('batchId', String(items[0].id));\n  const code = items[0].lotNumber || items[0].code;\n  if (code) bru.setEnvVar('batchCode', String(code));\n}"

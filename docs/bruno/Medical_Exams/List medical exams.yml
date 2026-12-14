@@ -1,0 +1,67 @@
+info:
+  name: List medical exams
+  type: http
+  seq: 1
+  tags:
+  - Medical_Exams
+http:
+  method: GET
+  url: '{{baseUrl}}/medical-exams'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/medical-exams'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": [
+            {
+              "id": 0,
+              "name": "",
+              "description": "",
+              "parameters": [
+                {
+                  "id": 0,
+                  "min": 0,
+                  "max": 0
+                }
+              ]
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "size": 1,
+            "totalElements": 1,
+            "totalPages": 1
+          }
+        }
+runtime:
+  scripts:
+  - type: after-response
+    code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('medicalExamId', String(items[0].id));\n}"

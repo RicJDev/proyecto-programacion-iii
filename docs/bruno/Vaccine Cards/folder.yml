@@ -1,0 +1,6 @@
+info:
+  name: Vaccine Cards
+  type: folder
+
+request:
+  auth: inherit

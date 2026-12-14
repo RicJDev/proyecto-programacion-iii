@@ -1,0 +1,47 @@
+info:
+  name: List health centers
+  type: http
+  seq: 1
+  tags:
+  - Health Centers
+http:
+  method: GET
+  url: '{{baseUrl}}/health-centers'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  auth: inherit
+runtime:
+  scripts:
+  - type: after-response
+    code: |-
+      const items = res.body?.data;
+      if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+        bru.setEnvVar('healthCenterId', String(items[0].id));
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/health-centers'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"success\": true,\n  \"message\": \"request successful\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Centro de Salud Los Rosales\",\n      \"code\": \"CS-0042\",\n      \"state\": \"Distrito Capital\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Ambulatorio Urbano La Candelaria\",\n      \"code\": \"CS-0107\",\n      \"state\": \"Carabobo\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"size\": 2,\n    \"totalElements\": 2,\n    \"totalPages\": 1\n  }\n}"

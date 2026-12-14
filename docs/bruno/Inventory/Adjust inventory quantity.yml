@@ -1,0 +1,79 @@
+info:
+  name: Adjust inventory quantity
+  type: http
+  seq: 11
+  tags:
+  - Inventory
+http:
+  method: POST
+  url: '{{baseUrl}}/inventory/:inventoryId/adjust'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: inventoryId
+    value: '1'
+    type: path
+  body:
+    type: json
+    data: "{\n  \"delta\": -5\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/inventory/:inventoryId/adjust'
+    method: POST
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: inventoryId
+      value: ''
+      type: path
+    body:
+      type: json
+      data: "{\n  \"delta\": -5\n}"
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"success\": true,\n  \"message\": \"resource created successfully\",\n  \"data\": {\n    \"id\": 0,\n    \"healthCenterId\": 0,\n    \"healthCenter\": {\n      \"id\": 0,\n      \"name\": \"\"\n    },\n    \"batchId\": 0,\n    \"batch\": {\n      \"id\": 0,\n      \"vaccineId\": 0,\n      \"vaccine\": {\n        \"id\": 0,\n        \"name\": \"\",\n        \"type\": \"\"\n      },\n      \"lotNumber\": \"\",\n      \"expirationDate\": \"\"\n    },\n    \"quantityAvailable\": 0\n  }\n}"
+- name: 409 Response
+  description: Stock insuficiente
+  request:
+    url: '{{baseUrl}}/inventory/:inventoryId/adjust'
+    method: POST
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: inventoryId
+      value: ''
+      type: path
+    body:
+      type: json
+      data: "{\n  \"delta\": -5\n}"
+  response:
+    status: 409
+    statusText: Conflict
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 409,\n    \"message\": \"\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+docs: Suma o resta existencias. Un delta negativo no puede dejar el stock por debajo de cero.

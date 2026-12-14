@@ -1,0 +1,91 @@
+info:
+  name: Get vaccine card by code
+  type: http
+  seq: 3
+  tags:
+  - Vaccine Cards
+http:
+  method: GET
+  url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+  params:
+  - name: vaccineCardCode
+    value: '{{vaccineCardCode}}'
+    type: path
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+    method: GET
+    params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": {
+            "id": 1,
+            "code": "VC-2026-0001",
+            "personId": 1,
+            "healthCenterId": 1,
+            "issuedAt": "2026-01-10",
+            "status": "active",
+            "doses": [
+              {
+                "vaccine": "BCG",
+                "doseNumber": 1,
+                "appliedAt": "2021-03-16",
+                "batch": "LOT-2021-0101"
+              }
+            ]
+          }
+        }
+- name: 404 Response
+  description: 404 Not Found
+  request:
+    url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+    method: GET
+    params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+  response:
+    status: 404
+    statusText: Not Found
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 404,\n    \"message\": \"Vaccine card not found\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+runtime:
+  scripts:
+  - type: after-response
+    code: |-
+      const d = res.body?.data;
+      if (res.status === 200 && d?.id) {
+        bru.setEnvVar('vaccineCardId', String(d.id));
+      }
+      const items = res.body?.data;
+      if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+        bru.setEnvVar('vaccineCardId', String(items[0].id));
+      }
+      if ((res.status === 200 || res.status === 201) && d?.id) {
+        bru.setEnvVar('vaccineCardId', String(d.id));
+      }

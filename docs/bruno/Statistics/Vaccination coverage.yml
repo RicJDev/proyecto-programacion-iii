@@ -1,0 +1,205 @@
+info:
+  name: Vaccination coverage
+  type: http
+  seq: 1
+  tags:
+  - Statistics
+http:
+  method: GET
+  url: '{{baseUrl}}/stats/coverage?vaccine=Pentavalente'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: vaccine
+    value: Pentavalente
+    type: query
+    description: Nombre de la vacuna (obligatorio)
+  - name: doseNumber
+    value: '1'
+    type: query
+    description: Número de dosis (opcional)
+    disabled: true
+  - name: groupBy
+    value: parish
+    type: query
+    description: 'Agrupación: healthCenter | parish | municipality | state'
+    disabled: true
+  - name: state
+    value: Distrito Capital
+    type: query
+    description: Filtra por estado (opcional)
+    disabled: true
+  - name: from
+    value: 2026-01-01
+    type: query
+    description: Fecha inicial de aplicación (opcional)
+    disabled: true
+  - name: to
+    value: 2026-12-31
+    type: query
+    description: Fecha final de aplicación (opcional)
+    disabled: true
+  - name: municipality
+    value: ''
+    type: query
+    description: Filtra por municipio (opcional)
+    disabled: true
+  - name: parish
+    value: ''
+    type: query
+    description: Filtra por parroquia (opcional)
+    disabled: true
+  - name: healthCenterId
+    value: ''
+    type: query
+    description: Filtra por centro de salud (opcional)
+    disabled: true
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/stats/coverage'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: vaccine
+      value: Pentavalente
+      type: query
+      description: Nombre de la vacuna (obligatorio)
+    - name: doseNumber
+      value: '1'
+      type: query
+      description: Número de dosis (opcional)
+    - name: groupBy
+      value: parish
+      type: query
+      description: 'Agrupación: healthCenter | parish | municipality | state'
+    - name: state
+      value: Distrito Capital
+      type: query
+      description: Filtra por estado (opcional)
+    - name: from
+      value: 2026-01-01
+      type: query
+      description: Fecha inicial de aplicación (opcional)
+    - name: to
+      value: 2026-12-31
+      type: query
+      description: Fecha final de aplicación (opcional)
+    - name: municipality
+      value: ''
+      type: query
+      description: Filtra por municipio (opcional)
+    - name: parish
+      value: ''
+      type: query
+      description: Filtra por parroquia (opcional)
+    - name: healthCenterId
+      value: ''
+      type: query
+      description: Filtra por centro de salud (opcional)
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": {
+            "vaccine": "Pentavalente",
+            "groupBy": "parish",
+            "data": [
+              {
+                "group": "El Recreo",
+                "dosesApplied": 420,
+                "population": 500,
+                "coverage": 84
+              },
+              {
+                "group": "Catedral",
+                "dosesApplied": 310,
+                "population": 400,
+                "coverage": 77.5
+              }
+            ]
+          }
+        }
+- name: 400 Response
+  description: 400 Bad Request
+  request:
+    url: '{{baseUrl}}/stats/coverage'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: vaccine
+      value: Pentavalente
+      type: query
+      description: Nombre de la vacuna (obligatorio)
+    - name: doseNumber
+      value: '1'
+      type: query
+      description: Número de dosis (opcional)
+    - name: groupBy
+      value: parish
+      type: query
+      description: 'Agrupación: healthCenter | parish | municipality | state'
+    - name: state
+      value: Distrito Capital
+      type: query
+      description: Filtra por estado (opcional)
+    - name: from
+      value: 2026-01-01
+      type: query
+      description: Fecha inicial de aplicación (opcional)
+    - name: to
+      value: 2026-12-31
+      type: query
+      description: Fecha final de aplicación (opcional)
+    - name: municipality
+      value: ''
+      type: query
+      description: Filtra por municipio (opcional)
+    - name: parish
+      value: ''
+      type: query
+      description: Filtra por parroquia (opcional)
+    - name: healthCenterId
+      value: ''
+      type: query
+      description: Filtra por centro de salud (opcional)
+  response:
+    status: 400
+    statusText: Bad Request
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "error": {
+            "errorCode": 400,
+            "message": "vaccine is required",
+            "timestamp": "2026-12-11T10:36:00-04:00"
+          }
+        }

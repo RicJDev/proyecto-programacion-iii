@@ -1,0 +1,73 @@
+info:
+  name: Create vaccine card
+  type: http
+  seq: 2
+  tags:
+  - Vaccine Cards
+http:
+  method: POST
+  url: '{{baseUrl}}/vaccine-cards'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  body:
+    type: json
+    data: "{\n  \"personId\": \"{{personId}}\",\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"issuedAt\": \"2026-01-10\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 201 Response
+  description: 201 Created
+  request:
+    url: '{{baseUrl}}/vaccine-cards'
+    method: POST
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    body:
+      type: json
+      data: "{\n  \"personId\": \"{{personId}}\",\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"issuedAt\": \"2026-01-10\"\n}"
+  response:
+    status: 201
+    statusText: Created
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "resource created successfully",
+          "data": {
+            "id": 2,
+            "code": "VC-2026-0002",
+            "personId": 1,
+            "healthCenterId": 1,
+            "issuedAt": "2026-01-10",
+            "status": "active",
+            "doses": []
+          }
+        }
+runtime:
+  scripts:
+  - type: after-response
+    code: |-
+      const d = res.body?.data;
+      if (res.status === 200 && d?.id) {
+        bru.setEnvVar('vaccineCardId', String(d.id));
+      }
+      const items = res.body?.data;
+      if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+        bru.setEnvVar('vaccineCardId', String(items[0].id));
+      }
+      if ((res.status === 200 || res.status === 201) && d?.id) {
+        bru.setEnvVar('vaccineCardId', String(d.id));
+      }

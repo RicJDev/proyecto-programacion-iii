@@ -1,0 +1,71 @@
+info:
+  name: List persons
+  type: http
+  seq: 1
+  tags:
+  - Persons
+http:
+  method: GET
+  url: '{{baseUrl}}/persons'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/persons'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": [
+            {
+              "id": 1,
+              "firstName": "Ana",
+              "lastName": "Gómez",
+              "documentId": "V-12345678",
+              "birthDate": "2021-03-15",
+              "gender": "F"
+            },
+            {
+              "id": 2,
+              "firstName": "Luis",
+              "lastName": "Martínez",
+              "documentId": "V-87654321",
+              "birthDate": "2022-07-02",
+              "gender": "M"
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "size": 2,
+            "totalElements": 2,
+            "totalPages": 1
+          }
+        }
+runtime:
+  scripts:
+  - type: after-response
+    code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('personId', String(items[0].id));\n}"

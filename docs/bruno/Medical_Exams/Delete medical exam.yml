@@ -1,0 +1,69 @@
+info:
+  name: Delete medical exam
+  type: http
+  seq: 5
+  tags:
+  - Medical_Exams
+http:
+  method: DELETE
+  url: '{{baseUrl}}/medical-exams/:examId'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: examId
+    value: '1'
+    type: path
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/medical-exams/:examId'
+    method: DELETE
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: examId
+      value: ''
+      type: path
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"success\": true,\n  \"message\": \"\",\n  \"data\": null\n}"
+- name: 409 Response
+  description: Examen con resultados registrados
+  request:
+    url: '{{baseUrl}}/medical-exams/:examId'
+    method: DELETE
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: examId
+      value: ''
+      type: path
+  response:
+    status: 409
+    statusText: Conflict
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 409,\n    \"message\": \"\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"

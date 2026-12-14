@@ -1,0 +1,81 @@
+info:
+  name: Delete shipment
+  type: http
+  seq: 5
+  tags:
+  - Shipments
+http:
+  method: DELETE
+  url: '{{baseUrl}}/shipments/:shipmentId'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: shipmentId
+    value: ''
+    type: path
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/shipments/:shipmentId'
+    method: DELETE
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: shipmentId
+      value: ''
+      type: path
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "",
+          "data": null
+        }
+- name: 409 Response
+  description: Envío ya recibido
+  request:
+    url: '{{baseUrl}}/shipments/:shipmentId'
+    method: DELETE
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: shipmentId
+      value: ''
+      type: path
+  response:
+    status: 409
+    statusText: Conflict
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "error": {
+            "errorCode": 409,
+            "message": "",
+            "timestamp": "2026-12-11T10:36:00-04:00"
+          }
+        }

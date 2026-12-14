@@ -1,0 +1,59 @@
+info:
+  name: Update medical exam parameter
+  type: http
+  seq: 7
+  tags:
+  - Medical_Exams
+http:
+  method: PUT
+  url: '{{baseUrl}}/medical-exams/:examId/parameters/:parameterId'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: examId
+    value: '1'
+    type: path
+  - name: parameterId
+    value: '1'
+    type: path
+  body:
+    type: json
+    data: "{\n  \"min\": 20,\n  \"max\": 800\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/medical-exams/:examId/parameters/:parameterId'
+    method: PUT
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: examId
+      value: ''
+      type: path
+    - name: parameterId
+      value: ''
+      type: path
+    body:
+      type: json
+      data: "{\n  \"min\": 0,\n  \"max\": 0\n}"
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"success\": true,\n  \"message\": \"resource updated successfully\",\n  \"data\": {\n    \"id\": 0,\n    \"min\": 0,\n    \"max\": 0\n  }\n}"

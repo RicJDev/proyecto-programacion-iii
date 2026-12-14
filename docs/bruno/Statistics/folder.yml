@@ -1,0 +1,6 @@
+info:
+  name: Statistics
+  type: folder
+
+request:
+  auth: inherit

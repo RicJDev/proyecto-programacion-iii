@@ -1,0 +1,87 @@
+info:
+  name: Login
+  type: http
+  seq: 1
+  tags:
+  - Auth
+http:
+  method: POST
+  url: '{{baseUrl}}/auth/login'
+  body:
+    type: json
+    data: "{\n  \"email\": \"admin@salud.gob\",\n  \"password\": \"password123\"\n}"
+runtime:
+  scripts:
+  - type: after-response
+    code: "if (res.status === 200 && res.body?.data?.token) {\n  bru.setEnvVar(\"token\", res.body.data.token);\n  const user = res.body.data.user;\n  if (user?.id) bru.setEnvVar(\"userId\", String(user.id));\n}"
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/auth/login'
+    method: POST
+    body:
+      type: json
+      data: "{\n  \"email\": \"admin@sinacim.gob\",\n  \"password\": \"password123\"\n}"
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "user logged in successfully",
+          "data": {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMDAxIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDAwMDAwfQ.signature_example",
+            "user": {
+              "id": 1,
+              "name": "Administrador SINACIM",
+              "email": "admin@sinacim.gob",
+              "role": "admin_maestro"
+            }
+          }
+        }
+- name: 401 Response
+  description: 401 Unauthorized
+  request:
+    url: '{{baseUrl}}/auth/login'
+    method: POST
+    body:
+      type: json
+      data: "{\n  \"email\": \"admin@sinacim.gob\",\n  \"password\": \"Secreto123!\"\n}"
+  response:
+    status: 401
+    statusText: Unauthorized
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 401,\n    \"message\": \"invalid credentials\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+- name: 500 Response
+  description: 500 Internal server error
+  request:
+    url: '{{baseUrl}}/auth/login'
+    method: POST
+    body:
+      type: json
+      data: "{\n  \"email\": \"admin@salud.gob\",\n  \"password\": \"password123\"\n}"
+  response:
+    status: 500
+    statusText: Internal Server Error
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 500,\n    \"message\": \"internal server error\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"

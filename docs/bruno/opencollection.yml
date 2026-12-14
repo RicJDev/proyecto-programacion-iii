@@ -1,0 +1,31 @@
+opencollection: 1.0.0
+
+info:
+  name: SINACINM API
+  version: v0.0.1
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+docs:
+  content: API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis) y estadísticas.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

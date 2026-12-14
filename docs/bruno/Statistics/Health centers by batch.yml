@@ -1,0 +1,137 @@
+info:
+  name: Health centers by batch
+  type: http
+  seq: 2
+  tags:
+  - Statistics
+http:
+  method: GET
+  url: '{{baseUrl}}/stats/batch/:batchCode/health-centers'
+  headers:
+  - name: Authorization
+    value: Bearer {{token}}
+    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+  params:
+  - name: batchCode
+    value: '{{batchCode}}'
+    type: path
+    description: Código del lote de vacuna
+  - name: from
+    value: 2026-01-01
+    type: query
+    description: Fecha inicial (opcional)
+  - name: to
+    value: 2026-12-31
+    type: query
+    description: Fecha final (opcional)
+  - name: state
+    value: ''
+    type: query
+    description: Filtra por estado (opcional)
+  - name: parish
+    value: ''
+    type: query
+    description: Filtra por parroquia (opcional)
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+- name: 200 Response
+  description: 200 OK
+  request:
+    url: '{{baseUrl}}/stats/batch/:batchCode/health-centers'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: batchCode
+      value: '{{batchCode}}'
+      type: path
+      description: Código del lote de vacuna
+    - name: from
+      value: 2026-01-01
+      type: query
+      description: Fecha inicial (opcional)
+    - name: to
+      value: 2026-12-31
+      type: query
+      description: Fecha final (opcional)
+    - name: state
+      value: ''
+      type: query
+      description: Filtra por estado (opcional)
+    - name: parish
+      value: ''
+      type: query
+      description: Filtra por parroquia (opcional)
+  response:
+    status: 200
+    statusText: OK
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: |-
+        {
+          "success": true,
+          "message": "request successful",
+          "data": {
+            "batchCode": "LOT-2026-0415",
+            "healthCenters": [
+              {
+                "id": 1,
+                "name": "Centro de Salud Los Rosales",
+                "code": "CS-0042",
+                "state": "Distrito Capital",
+                "parish": "El Recreo",
+                "dosesApplied": 125
+              }
+            ]
+          }
+        }
+- name: 404 Response
+  description: 404 Not Found
+  request:
+    url: '{{baseUrl}}/stats/batch/:batchCode/health-centers'
+    method: GET
+    headers:
+    - name: Authorization
+      value: Bearer {{token}}
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+    params:
+    - name: batchCode
+      value: '{{batchCode}}'
+      type: path
+      description: Código del lote de vacuna
+    - name: from
+      value: 2026-01-01
+      type: query
+      description: Fecha inicial (opcional)
+    - name: to
+      value: 2026-12-31
+      type: query
+      description: Fecha final (opcional)
+    - name: state
+      value: ''
+      type: query
+      description: Filtra por estado (opcional)
+    - name: parish
+      value: ''
+      type: query
+      description: Filtra por parroquia (opcional)
+  response:
+    status: 404
+    statusText: Not Found
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      type: json
+      data: "{\n  \"error\": {\n    \"errorCode\": 404,\n    \"message\": \"Batch not found\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
