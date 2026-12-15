@@ -3,14 +3,10 @@ info:
   type: http
   seq: 1
   tags:
-  - Users
+    - Users
 http:
   method: GET
   url: '{{baseUrl}}/users'
-  headers:
-  - name: Authorization
-    value: Bearer {{token}}
-    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
   auth: inherit
 settings:
   encodeUrl: true
@@ -19,85 +15,89 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 examples:
-- name: 200 Response
-  description: 200 OK
-  request:
-    url: '{{baseUrl}}/users'
-    method: GET
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-  response:
-    status: 200
-    statusText: OK
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: |-
-        {
-          "success": true,
-          "message": "request successful",
-          "data": [
-            {
-              "id": 1,
-              "name": "Administrador SINACIM",
-              "email": "admin@sinacim.gob",
-              "role": "admin"
-            },
-            {
-              "id": 2,
-              "name": "Carlos Ramírez",
-              "email": "carlos.ramirez@sinacim.gob",
-              "role": "doctor"
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/users'
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "request successful",
+            "data": [
+              {
+                "id": 1,
+                "name": "Administrador SINACIM",
+                "email": "admin@sinacim.gob",
+                "role": "admin",
+                "permissions": [
+                  {
+                    "name": "users.read",
+                    "description": "Permite consultar usuarios"
+                  },
+                  {
+                    "name": "users.write",
+                    "description": "Permite crear y actualizar usuarios"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "name": "Carlos Ramírez",
+                "email": "carlos.ramirez@sinacim.gob",
+                "role": "doctor",
+                "permissions": [
+                  {
+                    "name": "users.read",
+                    "description": "Permite consultar usuarios"
+                  }
+                ]
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "size": 2,
+              "totalElements": 2,
+              "totalPages": 1
             }
-          ],
-          "pagination": {
-            "page": 1,
-            "size": 2,
-            "totalElements": 2,
-            "totalPages": 1
           }
-        }
-- name: 401 Response
-  description: 401 Unauthorized
-  request:
-    url: '{{baseUrl}}/users'
-    method: GET
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-  response:
-    status: 401
-    statusText: Unauthorized
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 401,\n    \"message\": \"Token de autenticación requerido\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-- name: 403 Response
-  description: 403 Forbidden
-  request:
-    url: '{{baseUrl}}/users'
-    method: GET
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-  response:
-    status: 403
-    statusText: Forbidden
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 403,\n    \"message\": \"No tienes permisos para realizar esta acción\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/users'
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"Cookie de sesión requerida o inválida\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 401,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/users'
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"No tienes permisos para realizar esta acción\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 403,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
 runtime:
   scripts:
-  - type: after-response
-    code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('userId', String(items[0].id));\n}"
+    - type: after-response
+      code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('userId', String(items[0].id));\n}"

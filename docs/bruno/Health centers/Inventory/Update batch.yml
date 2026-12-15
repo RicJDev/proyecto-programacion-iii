@@ -1,0 +1,23 @@
+info:
+  name: Update batch
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/health-centers/:healthCenterId/inventory/:batchId"
+  params:
+    - name: batchId
+      value: "{{batchId}}"
+      type: path
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

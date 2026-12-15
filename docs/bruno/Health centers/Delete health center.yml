@@ -1,0 +1,75 @@
+info:
+  name: Delete health center
+  type: http
+  seq: 5
+  tags:
+    - Health Centers
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/health-centers/:healthCenterId"
+  params:
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Centro de Salud Los Rosales II",
+        "address": "Av. Principal de Los Rosales, Caracas",
+        "idParish": 1120
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: "{{baseUrl}}/health-centers/:healthCenterId"
+      method: PUT
+      params:
+        - name: healthCenterId
+          value: "{{healthCenterId}}"
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Centro de Salud Los Rosales II",
+            "address": "Av. Principal de Los Rosales, Caracas",
+            "idParish": 1
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource updated successfully",
+            "data": {
+              "id": 1,
+              "name": "Centro de Salud Los Rosales II",
+              "address": "Av. Principal de Los Rosales, Caracas",
+              "state": {
+                "id": 1,
+                "name": "Distrito Capital"
+              },
+              "parish": {
+                "id": 1,
+                "name": "El Recreo"
+              }
+            }
+          }

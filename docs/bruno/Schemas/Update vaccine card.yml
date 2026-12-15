@@ -1,0 +1,57 @@
+info:
+  name: Update vaccine card
+  type: http
+  seq: 4
+  tags:
+    - Vaccine Cards
+http:
+  method: PUT
+  url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+  params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+  body:
+    type: json
+    data: "{\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"status\": \"active\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+      body:
+        type: json
+        data: "{\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"status\": \"active\"\n}"
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource updated successfully",
+            "data": {
+              "id": 1,
+              "code": "VC-2026-0001",
+              "personId": 1,
+              "healthCenterId": 1,
+              "status": "active",
+              "doses": []
+            }
+          }

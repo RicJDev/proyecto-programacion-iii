@@ -1,0 +1,82 @@
+info:
+  name: Add patient
+  type: http
+  seq: 2
+  tags:
+    - Persons
+
+http:
+  method: POST
+  url: "{{baseUrl}}/health-centers/:healthCenterId/patients"
+  params:
+    - name: healthCenterId
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "firstName": "Ana",
+        "lastName": "Gómez",
+        "identificationNumber": "V-12345678",
+        "birthday": "2021-03-15",
+        "genre": "F",
+        "weight": 0
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if ((res.status === 200 || res.status === 201) && d?.id) {
+          bru.setEnvVar('personId', String(d.id));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: 201 Created
+    request:
+      url: "{{baseUrl}}/persons"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "firstName": "Ana",
+            "lastName": "Gómez",
+            "documentId": "V-12345678",
+            "birthDate": "2021-03-15",
+            "gender": "F",
+            "address": "Av. Bolívar, Caracas"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource created successfully",
+            "data": {
+              "id": 3,
+              "firstName": "Ana",
+              "lastName": "Gómez",
+              "documentId": "V-12345678",
+              "birthDate": "2021-03-15",
+              "gender": "F",
+              "address": "Av. Bolívar, Caracas"
+            }
+          }

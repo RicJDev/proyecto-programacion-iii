@@ -1,0 +1,90 @@
+info:
+  name: List health centers
+  type: http
+  seq: 1
+  tags:
+    - Health Centers
+
+http:
+  method: GET
+  url: "{{baseUrl}}/health-centers?state=&parish="
+  params:
+    - name: state
+      value: ""
+      type: query
+      description: filtra por estado
+    - name: parish
+      value: ""
+      type: query
+      description: filtra por parroquia
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('healthCenterId', String(items[0].id));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: "{{baseUrl}}/health-centers"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "request successful",
+            "data": [
+              {
+                "id": 1,
+                "name": "Centro de Salud Los Rosales",
+                "code": "CS-0042",
+                "state": {
+                  "id": 1,
+                  "name": "Distrito Capital"
+                },
+                "parish": {
+                  "id": 1,
+                  "name": "El Recreo"
+                }
+              },
+              {
+                "id": 2,
+                "name": "Ambulatorio Urbano La Candelaria",
+                "code": "CS-0107",
+                "state": {
+                  "id": 2,
+                  "name": "Carabobo"
+                },
+                "parish": {
+                  "id": 2,
+                  "name": "Candelaria"
+                }
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "size": 2,
+              "totalElements": 2,
+              "totalPages": 1
+            }
+          }

@@ -1,0 +1,5108 @@
+openapi: 3.0.0
+info:
+  title: openapi
+  version: 1.0.0
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_auth_login_yml
+      description: ''
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+              example:
+                success: true
+                message: user logged in successfully
+                data:
+                  token: >-
+                    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMDAxIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzcwMDAwMDAwfQ.signature_example
+                  user:
+                    id: 1
+                    name: Administrador SINACIM
+                    email: admin@sinacim.gob
+                    role: admin_maestro
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: invalid credentials
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 500
+                  message: internal server error
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      requestBody:
+        $ref: '#/components/requestBodies/login'
+  /health-centers:
+    post:
+      summary: Create health center
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_health_centers_create_health_center_yml
+      description: ''
+      tags:
+        - Health Centers
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      code:
+                        type: string
+                      address:
+                        type: string
+                      phone:
+                        type: string
+                      state:
+                        type: string
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 3
+                  name: Centro de Salud Los Rosales
+                  code: CS-0042
+                  address: Av. Principal de Los Rosales, Caracas
+                  phone: +58 212 555 0142
+                  state: Distrito Capital
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_health_center'
+    get:
+      summary: List health centers
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_health_centers_list_health_centers_yml
+      description: ''
+      tags:
+        - Health Centers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        code:
+                          type: string
+                        state:
+                          type: string
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 1
+                    name: Centro de Salud Los Rosales
+                    code: CS-0042
+                    state: Distrito Capital
+                  - id: 2
+                    name: Ambulatorio Urbano La Candelaria
+                    code: CS-0107
+                    state: Carabobo
+                pagination:
+                  page: 1
+                  size: 2
+                  totalElements: 2
+                  totalPages: 1
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /health-centers/{healthCenterId}:
+    get:
+      summary: Get health center by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_health_centers_get_health_center_by_id_yml
+      description: ''
+      tags:
+        - Health Centers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      code:
+                        type: string
+                      address:
+                        type: string
+                      phone:
+                        type: string
+                      state:
+                        type: string
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 1
+                  name: Centro de Salud Los Rosales
+                  code: CS-0042
+                  address: Av. Principal de Los Rosales, Caracas
+                  phone: +58 212 555 0142
+                  state: Distrito Capital
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: Health center not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: healthCenterId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{healthCenterId}}'
+    put:
+      summary: Update health center
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_health_centers_update_health_center_yml
+      description: ''
+      tags:
+        - Health Centers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      code:
+                        type: string
+                      address:
+                        type: string
+                      phone:
+                        type: string
+                      state:
+                        type: string
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 1
+                  name: Centro de Salud Los Rosales II
+                  code: CS-0042
+                  address: Av. Principal de Los Rosales, Caracas
+                  phone: +58 212 555 0199
+                  state: Distrito Capital
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: healthCenterId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{healthCenterId}}'
+      requestBody:
+        $ref: '#/components/requestBodies/update_health_center'
+  /inventory/{inventoryId}/adjust:
+    post:
+      summary: Adjust inventory quantity
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_adjust_inventory_quantity_yml
+      description: >-
+        Suma o resta existencias. Un delta negativo no puede dejar el stock por
+        debajo de cero.
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      batchId:
+                        type: integer
+                      batch:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          vaccineId:
+                            type: integer
+                          vaccine:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              type:
+                                type: string
+                          lotNumber:
+                            type: string
+                          expirationDate:
+                            type: string
+                      quantityAvailable:
+                        type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  batchId: 0
+                  batch:
+                    id: 0
+                    vaccineId: 0
+                    vaccine:
+                      id: 0
+                      name: ''
+                      type: ''
+                    lotNumber: ''
+                    expirationDate: ''
+                  quantityAvailable: 0
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: inventoryId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/adjust_inventory_quantity'
+  /inventory:
+    post:
+      summary: Create or update inventory entry
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_create_or_update_inventory_entry_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      batchId:
+                        type: integer
+                      batch:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          vaccineId:
+                            type: integer
+                          vaccine:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              type:
+                                type: string
+                          lotNumber:
+                            type: string
+                          expirationDate:
+                            type: string
+                      quantityAvailable:
+                        type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  batchId: 0
+                  batch:
+                    id: 0
+                    vaccineId: 0
+                    vaccine:
+                      id: 0
+                      name: ''
+                      type: ''
+                    lotNumber: ''
+                    expirationDate: ''
+                  quantityAvailable: 0
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_or_update_inventory_entry'
+    get:
+      summary: List inventory
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_list_inventory_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        healthCenterId:
+                          type: integer
+                        healthCenter:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                        batchId:
+                          type: integer
+                        batch:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            vaccineId:
+                              type: integer
+                            vaccine:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                type:
+                                  type: string
+                            lotNumber:
+                              type: string
+                            expirationDate:
+                              type: string
+                        quantityAvailable:
+                          type: integer
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 0
+                    healthCenterId: 0
+                    healthCenter:
+                      id: 0
+                      name: ''
+                    batchId: 0
+                    batch:
+                      id: 0
+                      vaccineId: 0
+                      vaccine:
+                        id: 0
+                        name: ''
+                        type: ''
+                      lotNumber: ''
+                      expirationDate: ''
+                    quantityAvailable: 0
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: healthCenterId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: batchId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: vaccineId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: lowStock
+          in: query
+          description: Devuelve registros con cantidad menor o igual al valor indicado
+          required: false
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /batches:
+    post:
+      summary: Create vaccine batch
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_create_vaccine_batch_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      vaccineId:
+                        type: integer
+                      vaccine:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          type:
+                            type: string
+                      lotNumber:
+                        type: string
+                      expirationDate:
+                        type: string
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  vaccineId: 0
+                  vaccine:
+                    id: 0
+                    name: ''
+                    type: ''
+                  lotNumber: ''
+                  expirationDate: ''
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_vaccine_batch'
+    get:
+      summary: List vaccine batches
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_list_vaccine_batches_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        vaccineId:
+                          type: integer
+                        vaccine:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                            type:
+                              type: string
+                        lotNumber:
+                          type: string
+                        expirationDate:
+                          type: string
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 0
+                    vaccineId: 0
+                    vaccine:
+                      id: 0
+                      name: ''
+                      type: ''
+                    lotNumber: ''
+                    expirationDate: ''
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: vaccineId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: expiringBefore
+          in: query
+          description: Fecha límite de expiración (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /batches/{batchId}:
+    delete:
+      summary: Delete batch
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_delete_batch_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: batchId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '6'
+    get:
+      summary: Get batch by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_get_batch_by_id_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      vaccineId:
+                        type: integer
+                      vaccine:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          type:
+                            type: string
+                      lotNumber:
+                        type: string
+                      expirationDate:
+                        type: string
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 0
+                  vaccineId: 0
+                  vaccine:
+                    id: 0
+                    name: ''
+                    type: ''
+                  lotNumber: ''
+                  expirationDate: ''
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: batchId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    put:
+      summary: Update batch
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_update_batch_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      vaccineId:
+                        type: integer
+                      vaccine:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          type:
+                            type: string
+                      lotNumber:
+                        type: string
+                      expirationDate:
+                        type: string
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  vaccineId: 0
+                  vaccine:
+                    id: 0
+                    name: ''
+                    type: ''
+                  lotNumber: ''
+                  expirationDate: ''
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: batchId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/update_batch'
+  /inventory/{inventoryId}:
+    delete:
+      summary: Delete inventory entry
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_delete_inventory_entry_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: inventoryId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    get:
+      summary: Get inventory entry by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_get_inventory_entry_by_id_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      batchId:
+                        type: integer
+                      batch:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          vaccineId:
+                            type: integer
+                          vaccine:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              type:
+                                type: string
+                          lotNumber:
+                            type: string
+                          expirationDate:
+                            type: string
+                      quantityAvailable:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  batchId: 0
+                  batch:
+                    id: 0
+                    vaccineId: 0
+                    vaccine:
+                      id: 0
+                      name: ''
+                      type: ''
+                    lotNumber: ''
+                    expirationDate: ''
+                  quantityAvailable: 0
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: inventoryId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    put:
+      summary: Update inventory quantity
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_inventory_update_inventory_quantity_yml
+      description: ''
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      batchId:
+                        type: integer
+                      batch:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          vaccineId:
+                            type: integer
+                          vaccine:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              type:
+                                type: string
+                          lotNumber:
+                            type: string
+                          expirationDate:
+                            type: string
+                      quantityAvailable:
+                        type: integer
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  batchId: 0
+                  batch:
+                    id: 0
+                    vaccineId: 0
+                    vaccine:
+                      id: 0
+                      name: ''
+                      type: ''
+                    lotNumber: ''
+                    expirationDate: ''
+                  quantityAvailable: 0
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: inventoryId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/update_inventory_quantity'
+  /medical-exams/{examId}/parameters:
+    post:
+      summary: Add parameter to medical exam
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_add_parameter_to_medical_exam_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      min:
+                        type: integer
+                      max:
+                        type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  min: 0
+                  max: 0
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/add_parameter_to_medical_exam'
+  /medical-exams:
+    post:
+      summary: Create medical exam
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_create_medical_exam_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      parameters:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            min:
+                              type: integer
+                            max:
+                              type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  name: ''
+                  description: ''
+                  parameters:
+                    - id: 0
+                      min: 0
+                      max: 0
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_medical_exam'
+    get:
+      summary: List medical exams
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_list_medical_exams_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        parameters:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              min:
+                                type: integer
+                              max:
+                                type: integer
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 0
+                    name: ''
+                    description: ''
+                    parameters:
+                      - id: 0
+                        min: 0
+                        max: 0
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /medical-exams/{examId}/parameters/{parameterId}:
+    delete:
+      summary: Delete medical exam parameter
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_delete_medical_exam_parameter_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+        - name: parameterId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    put:
+      summary: Update medical exam parameter
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_update_medical_exam_parameter_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      min:
+                        type: integer
+                      max:
+                        type: integer
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  min: 0
+                  max: 0
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+        - name: parameterId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/update_medical_exam_parameter'
+  /medical-exam-results/{resultId}:
+    delete:
+      summary: Delete medical exam result
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_delete_medical_exam_result_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: resultId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    get:
+      summary: Get medical exam result by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_get_medical_exam_result_by_id_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      personId:
+                        type: integer
+                      person:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          identificationNumber:
+                            type: string
+                      parameterId:
+                        type: integer
+                      parameter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          min:
+                            type: integer
+                          max:
+                            type: integer
+                          exam:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                      value:
+                        type: integer
+                      date:
+                        type: string
+                      outOfRange:
+                        type: boolean
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 0
+                  personId: 0
+                  person:
+                    id: 0
+                    firstName: ''
+                    lastName: ''
+                    identificationNumber: ''
+                  parameterId: 0
+                  parameter:
+                    id: 0
+                    min: 0
+                    max: 0
+                    exam:
+                      id: 0
+                      name: ''
+                  value: 0
+                  date: ''
+                  outOfRange: false
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: resultId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    put:
+      summary: Update medical exam result
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_update_medical_exam_result_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      personId:
+                        type: integer
+                      person:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          identificationNumber:
+                            type: string
+                      parameterId:
+                        type: integer
+                      parameter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          min:
+                            type: integer
+                          max:
+                            type: integer
+                          exam:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                      value:
+                        type: integer
+                      date:
+                        type: string
+                      outOfRange:
+                        type: boolean
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  personId: 0
+                  person:
+                    id: 0
+                    firstName: ''
+                    lastName: ''
+                    identificationNumber: ''
+                  parameterId: 0
+                  parameter:
+                    id: 0
+                    min: 0
+                    max: 0
+                    exam:
+                      id: 0
+                      name: ''
+                  value: 0
+                  date: ''
+                  outOfRange: false
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: resultId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/update_medical_exam_result'
+  /medical-exams/{examId}:
+    delete:
+      summary: Delete medical exam
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_delete_medical_exam_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    get:
+      summary: Get medical exam by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_get_medical_exam_by_id_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      parameters:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            min:
+                              type: integer
+                            max:
+                              type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 0
+                  name: ''
+                  description: ''
+                  parameters:
+                    - id: 0
+                      min: 0
+                      max: 0
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+    put:
+      summary: Update medical exam
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_update_medical_exam_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      parameters:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            min:
+                              type: integer
+                            max:
+                              type: integer
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  name: ''
+                  description: ''
+                  parameters:
+                    - id: 0
+                      min: 0
+                      max: 0
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: examId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+      requestBody:
+        $ref: '#/components/requestBodies/update_medical_exam'
+  /medical-exam-results:
+    get:
+      summary: List medical exam results
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_list_medical_exam_results_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        personId:
+                          type: integer
+                        person:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            firstName:
+                              type: string
+                            lastName:
+                              type: string
+                            identificationNumber:
+                              type: string
+                        parameterId:
+                          type: integer
+                        parameter:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            min:
+                              type: integer
+                            max:
+                              type: integer
+                            exam:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                        value:
+                          type: integer
+                        date:
+                          type: string
+                        outOfRange:
+                          type: boolean
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 0
+                    personId: 0
+                    person:
+                      id: 0
+                      firstName: ''
+                      lastName: ''
+                      identificationNumber: ''
+                    parameterId: 0
+                    parameter:
+                      id: 0
+                      min: 0
+                      max: 0
+                      exam:
+                        id: 0
+                        name: ''
+                    value: 0
+                    date: ''
+                    outOfRange: false
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: personId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+    post:
+      summary: Register medical exam result
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_medical_exams_register_medical_exam_result_yml
+      description: ''
+      tags:
+        - Medical_Exams
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      personId:
+                        type: integer
+                      person:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          identificationNumber:
+                            type: string
+                      parameterId:
+                        type: integer
+                      parameter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          min:
+                            type: integer
+                          max:
+                            type: integer
+                          exam:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                      value:
+                        type: integer
+                      date:
+                        type: string
+                      outOfRange:
+                        type: boolean
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  personId: 0
+                  person:
+                    id: 0
+                    firstName: ''
+                    lastName: ''
+                    identificationNumber: ''
+                  parameterId: 0
+                  parameter:
+                    id: 0
+                    min: 0
+                    max: 0
+                    exam:
+                      id: 0
+                      name: ''
+                  value: 0
+                  date: ''
+                  outOfRange: false
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/register_medical_exam_result'
+  /persons:
+    post:
+      summary: Create person
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_persons_create_person_yml
+      description: ''
+      tags:
+        - Persons
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      firstName:
+                        type: string
+                      lastName:
+                        type: string
+                      documentId:
+                        type: string
+                      birthDate:
+                        type: string
+                      gender:
+                        type: string
+                      address:
+                        type: string
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 3
+                  firstName: Ana
+                  lastName: Gómez
+                  documentId: V-12345678
+                  birthDate: '2021-03-15'
+                  gender: F
+                  address: Av. Bolívar, Caracas
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_person'
+    get:
+      summary: List persons
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_persons_list_persons_yml
+      description: ''
+      tags:
+        - Persons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        firstName:
+                          type: string
+                        lastName:
+                          type: string
+                        documentId:
+                          type: string
+                        birthDate:
+                          type: string
+                        gender:
+                          type: string
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 1
+                    firstName: Ana
+                    lastName: Gómez
+                    documentId: V-12345678
+                    birthDate: '2021-03-15'
+                    gender: F
+                  - id: 2
+                    firstName: Luis
+                    lastName: Martínez
+                    documentId: V-87654321
+                    birthDate: '2022-07-02'
+                    gender: M
+                pagination:
+                  page: 1
+                  size: 2
+                  totalElements: 2
+                  totalPages: 1
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /persons/{personId}:
+    delete:
+      summary: Delete person
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_persons_delete_person_yml
+      description: ''
+      tags:
+        - Persons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: Person deleted
+                data: null
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: personId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{personId}}'
+    get:
+      summary: Get person by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_persons_get_person_by_id_yml
+      description: ''
+      tags:
+        - Persons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      firstName:
+                        type: string
+                      lastName:
+                        type: string
+                      documentId:
+                        type: string
+                      birthDate:
+                        type: string
+                      gender:
+                        type: string
+                      address:
+                        type: string
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 1
+                  firstName: Ana
+                  lastName: Gómez
+                  documentId: V-12345678
+                  birthDate: '2021-03-15'
+                  gender: F
+                  address: Av. Bolívar, Caracas
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: Person not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: personId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{personId}}'
+    put:
+      summary: Update person
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_persons_update_person_yml
+      description: ''
+      tags:
+        - Persons
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      firstName:
+                        type: string
+                      lastName:
+                        type: string
+                      documentId:
+                        type: string
+                      birthDate:
+                        type: string
+                      gender:
+                        type: string
+                      address:
+                        type: string
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 1
+                  firstName: Ana María
+                  lastName: Gómez
+                  documentId: V-12345678
+                  birthDate: '2021-03-15'
+                  gender: F
+                  address: Calle 5, Valencia
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: personId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{personId}}'
+      requestBody:
+        $ref: '#/components/requestBodies/update_person'
+  /shipments:
+    post:
+      summary: Create shipment
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_shipments_create_shipment_yml
+      description: >-
+        Si el estatus es received, incrementa automáticamente el inventario del
+        centro.
+      tags:
+        - Shipments
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      orderCode:
+                        type: string
+                      senderName:
+                        type: string
+                      date:
+                        type: string
+                      status:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            batchId:
+                              type: integer
+                            lotNumber:
+                              type: string
+                            vaccine:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                type:
+                                  type: string
+                            quantity:
+                              type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  orderCode: ''
+                  senderName: ''
+                  date: ''
+                  status: pending
+                  items:
+                    - id: 0
+                      batchId: 0
+                      lotNumber: ''
+                      vaccine:
+                        id: 0
+                        name: ''
+                        type: ''
+                      quantity: 0
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_shipment'
+    get:
+      summary: List shipments
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_shipments_list_shipments_yml
+      description: ''
+      tags:
+        - Shipments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        healthCenterId:
+                          type: integer
+                        healthCenter:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                        orderCode:
+                          type: string
+                        senderName:
+                          type: string
+                        date:
+                          type: string
+                        status:
+                          type: string
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              batchId:
+                                type: integer
+                              lotNumber:
+                                type: string
+                              vaccine:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                  name:
+                                    type: string
+                                  type:
+                                    type: string
+                              quantity:
+                                type: integer
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 0
+                    healthCenterId: 0
+                    healthCenter:
+                      id: 0
+                      name: ''
+                    orderCode: ''
+                    senderName: ''
+                    date: ''
+                    status: pending
+                    items:
+                      - id: 0
+                        batchId: 0
+                        lotNumber: ''
+                        vaccine:
+                          id: 0
+                          name: ''
+                          type: ''
+                        quantity: 0
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: healthCenterId
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: pending, in_transit, received o cancelled
+          required: false
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /shipments/{shipmentId}:
+    delete:
+      summary: Delete shipment
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_shipments_delete_shipment_yml
+      description: ''
+      tags:
+        - Shipments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: ''
+                data: null
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: shipmentId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+    get:
+      summary: Get shipment by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_shipments_get_shipment_by_id_yml
+      description: ''
+      tags:
+        - Shipments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      orderCode:
+                        type: string
+                      senderName:
+                        type: string
+                      date:
+                        type: string
+                      status:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            batchId:
+                              type: integer
+                            lotNumber:
+                              type: string
+                            vaccine:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                type:
+                                  type: string
+                            quantity:
+                              type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  orderCode: ''
+                  senderName: ''
+                  date: ''
+                  status: pending
+                  items:
+                    - id: 0
+                      batchId: 0
+                      lotNumber: ''
+                      vaccine:
+                        id: 0
+                        name: ''
+                        type: ''
+                      quantity: 0
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: shipmentId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+    put:
+      summary: Update shipment
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_shipments_update_shipment_yml
+      description: >-
+        Al pasar a received se suma el stock una sola vez. No se puede revertir
+        un envío recibido.
+      tags:
+        - Shipments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      healthCenter:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                      orderCode:
+                        type: string
+                      senderName:
+                        type: string
+                      date:
+                        type: string
+                      status:
+                        type: string
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            batchId:
+                              type: integer
+                            lotNumber:
+                              type: string
+                            vaccine:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                type:
+                                  type: string
+                            quantity:
+                              type: integer
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 0
+                  healthCenterId: 0
+                  healthCenter:
+                    id: 0
+                    name: ''
+                  orderCode: ''
+                  senderName: ''
+                  date: ''
+                  status: pending
+                  items:
+                    - id: 0
+                      batchId: 0
+                      lotNumber: ''
+                      vaccine:
+                        id: 0
+                        name: ''
+                        type: ''
+                      quantity: 0
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: ''
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: shipmentId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/update_shipment'
+  /stats/batch/{batchCode}/health-centers:
+    get:
+      summary: Health centers by batch
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_statistics_health_centers_by_batch_yml
+      description: ''
+      tags:
+        - Statistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      batchCode:
+                        type: string
+                      healthCenters:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                            code:
+                              type: string
+                            state:
+                              type: string
+                            parish:
+                              type: string
+                            dosesApplied:
+                              type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  batchCode: LOT-2026-0415
+                  healthCenters:
+                    - id: 1
+                      name: Centro de Salud Los Rosales
+                      code: CS-0042
+                      state: Distrito Capital
+                      parish: El Recreo
+                      dosesApplied: 125
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: Batch not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: from
+          in: query
+          description: Fecha inicial (opcional)
+          required: true
+          schema:
+            type: string
+          example: '2026-01-01'
+        - name: to
+          in: query
+          description: Fecha final (opcional)
+          required: true
+          schema:
+            type: string
+          example: '2026-12-31'
+        - name: state
+          in: query
+          description: Filtra por estado (opcional)
+          required: true
+          schema:
+            type: string
+        - name: parish
+          in: query
+          description: Filtra por parroquia (opcional)
+          required: true
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: batchCode
+          in: path
+          description: Código del lote de vacuna
+          required: true
+          schema:
+            type: string
+          example: '{{batchCode}}'
+  /stats/coverage:
+    get:
+      summary: Vaccination coverage
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_statistics_vaccination_coverage_yml
+      description: ''
+      tags:
+        - Statistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      vaccine:
+                        type: string
+                      groupBy:
+                        type: string
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            group:
+                              type: string
+                            dosesApplied:
+                              type: integer
+                            population:
+                              type: integer
+                            coverage:
+                              type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  vaccine: Pentavalente
+                  groupBy: parish
+                  data:
+                    - group: El Recreo
+                      dosesApplied: 420
+                      population: 500
+                      coverage: 84
+                    - group: Catedral
+                      dosesApplied: 310
+                      population: 400
+                      coverage: 77.5
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: vaccine is required
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: vaccine
+          in: query
+          description: Nombre de la vacuna (obligatorio)
+          required: true
+          schema:
+            type: string
+          example: Pentavalente
+        - name: doseNumber
+          in: query
+          description: Número de dosis (opcional)
+          required: false
+          schema:
+            type: integer
+            format: int32
+          example: '1'
+        - name: groupBy
+          in: query
+          description: 'Agrupación: healthCenter | parish | municipality | state'
+          required: false
+          schema:
+            type: string
+          example: parish
+        - name: state
+          in: query
+          description: Filtra por estado (opcional)
+          required: false
+          schema:
+            type: string
+          example: Distrito Capital
+        - name: from
+          in: query
+          description: Fecha inicial de aplicación (opcional)
+          required: false
+          schema:
+            type: string
+          example: '2026-01-01'
+        - name: to
+          in: query
+          description: Fecha final de aplicación (opcional)
+          required: false
+          schema:
+            type: string
+          example: '2026-12-31'
+        - name: municipality
+          in: query
+          description: Filtra por municipio (opcional)
+          required: false
+          schema:
+            type: string
+        - name: parish
+          in: query
+          description: Filtra por parroquia (opcional)
+          required: false
+          schema:
+            type: string
+        - name: healthCenterId
+          in: query
+          description: Filtra por centro de salud (opcional)
+          required: false
+          schema:
+            type: string
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /users:
+    post:
+      summary: Create user
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_users_create_user_yml
+      description: ''
+      tags:
+        - Users
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 4
+                  name: Carlos Ramírez
+                  email: carlos.ramirez@sinacim.gob
+                  role: doctor
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: El nombre es requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: Token de autenticación requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 403
+                  message: No tienes permisos para realizar esta acción
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: Email already in use
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_user'
+    get:
+      summary: List users
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_users_list_users_yml
+      description: ''
+      tags:
+        - Users
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          type: string
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 1
+                    name: Administrador SINACIM
+                    email: admin@sinacim.gob
+                    role: admin
+                  - id: 2
+                    name: Carlos Ramírez
+                    email: carlos.ramirez@sinacim.gob
+                    role: doctor
+                pagination:
+                  page: 1
+                  size: 2
+                  totalElements: 2
+                  totalPages: 1
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: Token de autenticación requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 403
+                  message: No tienes permisos para realizar esta acción
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /users/{userId}:
+    delete:
+      summary: Delete user
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_users_delete_user_yml
+      description: ''
+      tags:
+        - Users
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: User deleted
+                data: null
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: Invalid user id
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: Token de autenticación requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 403
+                  message: No tienes permisos para realizar esta acción
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: User not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: userId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: '2'
+    get:
+      summary: Get user by id
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_users_get_user_by_id_yml
+      description: ''
+      tags:
+        - Users
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 2
+                  name: Carlos Ramírez
+                  email: carlos.ramirez@sinacim.gob
+                  role: doctor
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: Invalid user id
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: Token de autenticación requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 403
+                  message: No tienes permisos para realizar esta acción
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: User not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: userId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{userId}}'
+    put:
+      summary: Update user
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_users_update_user_yml
+      description: ''
+      tags:
+        - Users
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 2
+                  name: Carlos Ramírez Actualizado
+                  email: carlos.ramirez@sinacim.gob
+                  role: doctor
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 400
+                  message: Datos inválidos
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 401
+                  message: Token de autenticación requerido
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 403
+                  message: No tienes permisos para realizar esta acción
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: User not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 409
+                  message: Email already in use
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: userId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{userId}}'
+      requestBody:
+        $ref: '#/components/requestBodies/update_user'
+  /vaccine-cards/{vaccineCardCode}/doses:
+    post:
+      summary: Add dose to vaccine card
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_add_dose_to_vaccine_card_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      code:
+                        type: string
+                      doses:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            vaccine:
+                              type: string
+                            doseNumber:
+                              type: integer
+                            appliedAt:
+                              type: string
+                            batch:
+                              type: string
+                            healthCenterId:
+                              type: integer
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 1
+                  code: VC-2026-0001
+                  doses:
+                    - vaccine: Pentavalente
+                      doseNumber: 1
+                      appliedAt: '2026-02-01'
+                      batch: LOT-2026-0415
+                      healthCenterId: 1
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: vaccineCardCode
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{vaccineCardCode}}'
+      requestBody:
+        $ref: '#/components/requestBodies/add_dose_to_vaccine_card'
+  /vaccine-cards:
+    post:
+      summary: Create vaccine card
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_create_vaccine_card_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      code:
+                        type: string
+                      personId:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      issuedAt:
+                        type: string
+                      status:
+                        type: string
+                      doses:
+                        type: array
+                        items:
+                          type: string
+              example:
+                success: true
+                message: resource created successfully
+                data:
+                  id: 2
+                  code: VC-2026-0002
+                  personId: 1
+                  healthCenterId: 1
+                  issuedAt: '2026-01-10'
+                  status: active
+                  doses: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+      requestBody:
+        $ref: '#/components/requestBodies/create_vaccine_card'
+    get:
+      summary: List vaccine cards
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_list_vaccine_cards_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                        personId:
+                          type: integer
+                        healthCenterId:
+                          type: integer
+                        status:
+                          type: string
+                        doses:
+                          type: array
+                          items:
+                            type: string
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      size:
+                        type: integer
+                      totalElements:
+                        type: integer
+                      totalPages:
+                        type: integer
+              example:
+                success: true
+                message: request successful
+                data:
+                  - id: 1
+                    code: VC-2026-0001
+                    personId: 1
+                    healthCenterId: 1
+                    status: active
+                    doses: []
+                pagination:
+                  page: 1
+                  size: 1
+                  totalElements: 1
+                  totalPages: 1
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+  /vaccine-cards/{vaccineCardCode}:
+    delete:
+      summary: Delete vaccine card
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_delete_vaccine_card_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: string
+                    nullable: true
+              example:
+                success: true
+                message: Vaccine card deleted
+                data: null
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: vaccineCardCode
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{vaccineCardCode}}'
+    get:
+      summary: Get vaccine card by code
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_get_vaccine_card_by_code_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      code:
+                        type: string
+                      personId:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      issuedAt:
+                        type: string
+                      status:
+                        type: string
+                      doses:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            vaccine:
+                              type: string
+                            doseNumber:
+                              type: integer
+                            appliedAt:
+                              type: string
+                            batch:
+                              type: string
+              example:
+                success: true
+                message: request successful
+                data:
+                  id: 1
+                  code: VC-2026-0001
+                  personId: 1
+                  healthCenterId: 1
+                  issuedAt: '2026-01-10'
+                  status: active
+                  doses:
+                    - vaccine: BCG
+                      doseNumber: 1
+                      appliedAt: '2021-03-16'
+                      batch: LOT-2021-0101
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      errorCode:
+                        type: integer
+                      message:
+                        type: string
+                      timestamp:
+                        type: string
+              example:
+                error:
+                  errorCode: 404
+                  message: Vaccine card not found
+                  timestamp: '2026-12-11T10:36:00-04:00'
+      parameters:
+        - name: vaccineCardCode
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{vaccineCardCode}}'
+    put:
+      summary: Update vaccine card
+      operationId: >-
+        home_ricjdev_ricjdev_universidad_proyecto-programacion-iii_docs_bruno_vaccine_cards_update_vaccine_card_yml
+      description: ''
+      tags:
+        - Vaccine Cards
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      code:
+                        type: string
+                      personId:
+                        type: integer
+                      healthCenterId:
+                        type: integer
+                      status:
+                        type: string
+                      doses:
+                        type: array
+                        items:
+                          type: string
+              example:
+                success: true
+                message: resource updated successfully
+                data:
+                  id: 1
+                  code: VC-2026-0001
+                  personId: 1
+                  healthCenterId: 1
+                  status: active
+                  doses: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+          required: true
+          schema:
+            type: string
+          example: Bearer {{token}}
+        - name: vaccineCardCode
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+          example: '{{vaccineCardCode}}'
+      requestBody:
+        $ref: '#/components/requestBodies/update_vaccine_card'
+servers:
+  - url: http://localhost:5000/api
+    description: Base Server
+  - url: http://localhost:5000/api
+    description: local
+components:
+  schemas:
+    login:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      example:
+        email: admin@salud.gob
+        password: password123
+    create_health_center:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        idParish:
+          type: integer
+      example:
+        name: Centro de Salud Los Rosales
+        address: Av. Principal de Los Rosales, Caracas
+        idParish: 1120
+    update_health_center:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        idParish:
+          type: integer
+      example:
+        name: Centro de Salud Los Rosales II
+        address: Av. Principal de Los Rosales, Caracas
+        idParish: 1120
+    adjust_inventory_quantity:
+      type: object
+      properties:
+        delta:
+          type: integer
+      example:
+        delta: -5
+    create_or_update_inventory_entry:
+      type: object
+      properties:
+        healthCenterId:
+          type: integer
+        batchId:
+          type: integer
+        quantityAvailable:
+          type: integer
+      example:
+        healthCenterId: 1
+        batchId: 1
+        quantityAvailable: 250
+    create_vaccine_batch:
+      type: object
+      properties:
+        vaccineId:
+          type: integer
+        lotNumber:
+          type: string
+        expirationDate:
+          type: string
+      example:
+        vaccineId: 1
+        lotNumber: LOT-BCG-2027-01
+        expirationDate: '2027-12-31'
+    update_batch:
+      type: object
+      properties:
+        vaccineId:
+          type: integer
+        lotNumber:
+          type: string
+        expirationDate:
+          type: string
+      example:
+        vaccineId: 3
+        lotNumber: LOT-PENTA-2026-03
+        expirationDate: '2027-11-15'
+    update_inventory_quantity:
+      type: object
+      properties:
+        quantityAvailable:
+          type: integer
+      example:
+        quantityAvailable: 0
+    add_parameter_to_medical_exam:
+      type: object
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+      example:
+        min: 70
+        max: 100
+    create_medical_exam:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        parameters:
+          type: array
+          items:
+            type: object
+            properties:
+              min:
+                type: integer
+              max:
+                type: number
+      example:
+        name: Hemograma completo
+        description: Evaluación hematológica básica
+        parameters:
+          - min: 12
+            max: 17.5
+    register_medical_exam_result:
+      type: object
+      properties:
+        personId:
+          type: integer
+        parameterId:
+          type: integer
+        value:
+          type: number
+        date:
+          type: string
+      example:
+        personId: 2
+        parameterId: 1
+        value: 14.8
+        date: '2026-01-15T10:00:00Z'
+    update_medical_exam_parameter:
+      type: object
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+      example:
+        min: 20
+        max: 800
+    update_medical_exam_result:
+      type: object
+      properties:
+        parameterId:
+          type: integer
+        value:
+          type: integer
+        date:
+          type: string
+      example:
+        parameterId: 1
+        value: 21
+        date: '2026-12-08'
+    update_medical_exam:
+      type: object
+      properties:
+        name:
+          type: string
+      example:
+        name: Hemograma completo
+    create_person:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        identificationNumber:
+          type: string
+        birthday:
+          type: string
+        genre:
+          type: string
+        weight:
+          type: integer
+      example:
+        firstName: Ana
+        lastName: Gómez
+        identificationNumber: V-12345678
+        birthday: '2021-03-15'
+        genre: F
+        weight: 0
+    update_person:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        identificationNumber:
+          type: string
+        birthday:
+          type: string
+        genre:
+          type: string
+        weight:
+          type: number
+      example:
+        firstName: Ana María
+        lastName: Gómez
+        identificationNumber: V-12345678
+        birthday: '2021-03-15'
+        genre: F
+        weight: 12.5
+    create_shipment:
+      type: object
+      properties:
+        healthCenterId:
+          type: integer
+        orderCode:
+          type: string
+        senderName:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              batchId:
+                type: integer
+              quantity:
+                type: integer
+      example:
+        healthCenterId: 1
+        orderCode: ORD-2026-0001
+        senderName: Ministerio del Poder Popular para la Salud
+        status: received
+        items:
+          - batchId: 1
+            quantity: 100
+          - batchId: 2
+            quantity: 50
+    update_shipment:
+      type: object
+      properties:
+        status:
+          type: string
+      example:
+        status: received
+    create_user:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+      example:
+        name: Carlos Ramírez
+        email: carlos.ramirez@sinacim.gob
+        password: Secreto123!
+        role: doctor
+    update_user:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+      example:
+        name: Carlos Ramírez Actualizado
+        email: carlos.ramirez@sinacim.gob
+        role: doctor
+    add_dose_to_vaccine_card:
+      type: object
+      properties:
+        vaccine:
+          type: string
+        doseNumber:
+          type: integer
+        appliedAt:
+          type: string
+        batch:
+          type: string
+        healthCenterId:
+          type: string
+      example:
+        vaccine: Pentavalente
+        doseNumber: 1
+        appliedAt: '2026-02-01'
+        batch: LOT-2026-0415
+        healthCenterId: '{{healthCenterId}}'
+    create_vaccine_card:
+      type: object
+      properties:
+        personId:
+          type: string
+        healthCenterId:
+          type: string
+        issuedAt:
+          type: string
+      example:
+        personId: '{{personId}}'
+        healthCenterId: '{{healthCenterId}}'
+        issuedAt: '2026-01-10'
+    update_vaccine_card:
+      type: object
+      properties:
+        healthCenterId:
+          type: string
+        status:
+          type: string
+      example:
+        healthCenterId: '{{healthCenterId}}'
+        status: active
+  requestBodies:
+    login:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/login'
+      description: ''
+      required: true
+    create_health_center:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_health_center'
+      description: ''
+      required: true
+    update_health_center:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_health_center'
+      description: ''
+      required: true
+    adjust_inventory_quantity:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/adjust_inventory_quantity'
+      description: ''
+      required: true
+    create_or_update_inventory_entry:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_or_update_inventory_entry'
+      description: ''
+      required: true
+    create_vaccine_batch:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_vaccine_batch'
+      description: ''
+      required: true
+    update_batch:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_batch'
+      description: ''
+      required: true
+    update_inventory_quantity:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_inventory_quantity'
+      description: ''
+      required: true
+    add_parameter_to_medical_exam:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/add_parameter_to_medical_exam'
+      description: ''
+      required: true
+    create_medical_exam:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_medical_exam'
+      description: ''
+      required: true
+    register_medical_exam_result:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/register_medical_exam_result'
+      description: ''
+      required: true
+    update_medical_exam_parameter:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_medical_exam_parameter'
+      description: ''
+      required: true
+    update_medical_exam_result:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_medical_exam_result'
+      description: ''
+      required: true
+    update_medical_exam:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_medical_exam'
+      description: ''
+      required: true
+    create_person:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_person'
+      description: ''
+      required: true
+    update_person:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_person'
+      description: ''
+      required: true
+    create_shipment:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_shipment'
+      description: ''
+      required: true
+    update_shipment:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_shipment'
+      description: ''
+      required: true
+    create_user:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_user'
+      description: ''
+      required: true
+    update_user:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_user'
+      description: ''
+      required: true
+    add_dose_to_vaccine_card:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/add_dose_to_vaccine_card'
+      description: ''
+      required: true
+    create_vaccine_card:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/create_vaccine_card'
+      description: ''
+      required: true
+    update_vaccine_card:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/update_vaccine_card'
+      description: ''
+      required: true
+  securitySchemes: {}

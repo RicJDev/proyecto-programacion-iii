@@ -1,0 +1,153 @@
+info:
+  name: Request session
+  type: http
+  seq: 2
+  tags:
+    - Session
+
+http:
+  method: GET
+  url: '{{baseUrl}}/session'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.body?.data;
+        if (res.status === 200 && data) {
+          if (data.expiresAt) bru.setEnvVar("sessionExpiresAt", data.expiresAt);
+          if (data.userId) bru.setEnvVar("userId", String(data.userId));
+        }
+        if (res.status === 401 || res.status === 404) {
+          const jar = bru.cookies.jar();
+          await jar.deleteCookie("{{baseUrl}}", "sid");
+          bru.setEnvVar("sessionExpiresAt", "");
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Devuelve los datos de la sesión asociada a la cookie `sid` enviada automáticamente por Bruno. La respuesta no incluye el id de la sesión. Si la sesión no existe o expiró, se descarta la cookie local.
+
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/session'
+      method: GET
+      auth: inherit
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Sesión activa",
+            "data": {
+              "userId": 1,
+              "createdAt": "2026-12-15T14:30:00-04:00",
+              "expiresAt": "2026-12-16T14:30:00-04:00",
+              "lastUsedAt": "2026-12-15T16:12:00-04:00",
+              "user": {
+                "id": 1,
+                "name": "Dra. Carmen Mendoza",
+                "email": "admin@salud.gob",
+                "roles": [
+                  "admin_maestro"
+                ],
+                "permissions": [
+                  {
+                    "name": "users.read",
+                    "description": "Permite consultar usuarios"
+                  },
+                  {
+                    "name": "users.write",
+                    "description": "Permite crear y actualizar usuarios"
+                  }
+                ]
+              }
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/session'
+      method: GET
+      auth: inherit
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión inválida, expirada o revocada",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/session'
+      method: GET
+      auth: inherit
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Sesión no encontrada",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }
+  - name: 500 Response
+    description: 500 Internal Server Error
+    request:
+      url: '{{baseUrl}}/session'
+      method: GET
+      auth: inherit
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Error interno del servidor al consultar la sesión",
+            "data": null,
+            "error": {
+              "code": 500,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }

@@ -1,0 +1,62 @@
+info:
+  name: Add dose to vaccine card
+  type: http
+  seq: 6
+  tags:
+    - Vaccine Cards
+http:
+  method: POST
+  url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode/doses'
+  params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+  body:
+    type: json
+    data: "{\n  \"vaccine\": \"Pentavalente\",\n  \"doseNumber\": 1,\n  \"appliedAt\": \"2026-02-01\",\n  \"batch\": \"LOT-2026-0415\",\n  \"healthCenterId\": \"{{healthCenterId}}\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+examples:
+  - name: 201 Response
+    description: 201 Created
+    request:
+      url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode/doses'
+      method: POST
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+      body:
+        type: json
+        data: "{\n  \"vaccine\": \"Pentavalente\",\n  \"doseNumber\": 1,\n  \"appliedAt\": \"2026-02-01\",\n  \"batch\": \"LOT-2026-0415\",\n  \"healthCenterId\": \"{{healthCenterId}}\"\n}"
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource created successfully",
+            "data": {
+              "id": 1,
+              "code": "VC-2026-0001",
+              "doses": [
+                {
+                  "vaccine": "Pentavalente",
+                  "doseNumber": 1,
+                  "appliedAt": "2026-02-01",
+                  "batch": "LOT-2026-0415",
+                  "healthCenterId": 1
+                }
+              ]
+            }
+          }

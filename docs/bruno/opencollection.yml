@@ -8,20 +8,21 @@ config:
     inherit: true
     config:
       protocol: http
-      hostname: ""
-      port: ""
+      hostname: ''
+      port: ''
       auth:
-        username: ""
-        password: ""
-      bypassProxy: ""
+        username: ''
+        password: ''
+      bypassProxy: ''
 
 request:
-  auth:
-    type: bearer
-    token: "{{token}}"
+  auth: none
 
 docs:
-  content: API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis) y estadísticas.
+  content: |-
+    API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis) y estadísticas.
+
+    Autenticación: ejecuta primero `Session/Login`. La sesión persistente se mantiene con la cookie HttpOnly `sid`, que Bruno reenvía automáticamente en las peticiones posteriores. No se envía el header `Authorization`.
   type: text/markdown
 bundled: false
 extensions:

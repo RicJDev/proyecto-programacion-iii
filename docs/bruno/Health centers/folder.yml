@@ -1,0 +1,7 @@
+info:
+  name: Health centers
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit

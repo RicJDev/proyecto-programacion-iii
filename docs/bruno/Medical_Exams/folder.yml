@@ -1,6 +1,0 @@
-info:
-  name: Medical_Exams
-  type: folder
-
-request:
-  auth: inherit

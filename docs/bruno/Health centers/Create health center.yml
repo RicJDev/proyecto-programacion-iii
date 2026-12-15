@@ -1,0 +1,76 @@
+info:
+  name: Create health center
+  type: http
+  seq: 3
+  tags:
+    - Health Centers
+
+http:
+  method: POST
+  url: "{{baseUrl}}/health-centers"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Centro de Salud Los Rosales",
+        "address": "Av. Principal de Los Rosales, Caracas",
+        "idParish": 1120
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if ((res.status === 200 || res.status === 201) && d?.id) {
+          bru.setEnvVar('healthCenterId', String(d.id));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: 201 Created
+    request:
+      url: "{{baseUrl}}/health-centers"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Centro de Salud Los Rosales",
+            "address": "Av. Principal de Los Rosales, Caracas",
+            "idParish": 1
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource created successfully",
+            "data": {
+              "id": 3,
+              "name": "Centro de Salud Los Rosales",
+              "address": "Av. Principal de Los Rosales, Caracas",
+              "state": {
+                "id": 1,
+                "name": "Distrito Capital"
+              },
+              "parish": {
+                "id": 1,
+                "name": "El Recreo"
+              }
+            }
+          }

@@ -1,0 +1,29 @@
+info:
+  name: List vaccine batches
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/health-centers/:healthCenterId/inventory/?vaccineName={{vaccineName}}&vaccineId=&expirationDate="
+  params:
+    - name: vaccineName
+      value: "{{vaccineName}}"
+      type: query
+    - name: vaccineId
+      value: ""
+      type: query
+    - name: expirationDate
+      value: ""
+      type: query
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

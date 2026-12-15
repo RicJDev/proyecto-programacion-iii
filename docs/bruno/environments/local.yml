@@ -1,42 +1,50 @@
 name: local
 variables:
-- name: baseUrl
-  value: http://localhost:5000/api
-- name: userId
-  value:
-    type: number
-    data: '1'
-- name: healthCenterId
-  value:
-    type: number
-    data: '1'
-- name: personId
-  value:
-    type: number
-    data: '1'
-- secret: true
-  name: token
-- name: batchCode
-  value: LOT-PENTA-2026-03
-- name: batchId
-  value:
-    type: number
-    data: '1'
-- name: inventoryId
-  value:
-    type: number
-    data: '1'
-- name: shipmentId
-  value:
-    type: number
-    data: '1'
-- name: medicalExamId
-  value:
-    type: number
-    data: '1'
-- name: medicalExamResultId
-  value:
-    type: number
-    data: '1'
-- name: vaccineCardId
-  value: VC-2026-0001
+  - name: baseUrl
+    value: http://localhost:5000/api
+  - name: userId
+    value:
+      type: number
+      data: "1"
+  - name: healthCenterId
+    value:
+      type: number
+      data: "1"
+  - name: personId
+    value:
+      type: number
+      data: "1"
+  - name: sessionExpiresAt
+    value: ""
+  - name: batchCode
+    value: LOT-PENTA-2026-03
+  - name: batchId
+    value:
+      type: number
+      data: "1"
+  - name: inventoryId
+    value:
+      type: number
+      data: "1"
+  - name: shipmentId
+    value:
+      type: number
+      data: "1"
+  - name: medicalExamId
+    value:
+      type: number
+      data: "1"
+  - name: medicalExamResultId
+    value:
+      type: number
+      data: "1"
+  - name: vaccineCardId
+    value: VC-2026-0001
+  - name: permissionId
+    value: "1"
+  - name: roleId
+    value: "1"
+  - name: vaccineName
+    value: Pentavalente
+  - name: patientId
+    value: "1"

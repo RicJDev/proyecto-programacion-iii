@@ -1,0 +1,20 @@
+info:
+  name: Add shipment
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/health-centers/:healthCenterId/inventory/"
+  params:
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

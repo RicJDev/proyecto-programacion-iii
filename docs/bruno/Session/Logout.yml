@@ -1,0 +1,127 @@
+info:
+  name: Logout
+  type: http
+  seq: 4
+  tags:
+    - Session
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/session'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 || res.status === 401 || res.status === 404) {
+          const jar = bru.cookies.jar();
+          await jar.deleteCookie("{{baseUrl}}", "sid");
+          bru.setEnvVar("sessionExpiresAt", "");
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Cierra la sesión persistente. La respuesta expira la cookie `sid` y el script la elimina también del cookie jar de Bruno.
+
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/session'
+      method: DELETE
+      auth: inherit
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Set-Cookie
+          value: 'sid=; Path=/api; Max-Age=0; HttpOnly; SameSite=Strict'
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Sesión cerrada exitosamente",
+            "data": null
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/session'
+      method: DELETE
+      auth: inherit
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión inválida, expirada o revocada",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/session'
+      method: DELETE
+      auth: inherit
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Sesión no encontrada",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }
+  - name: 500 Response
+    description: 500 Internal Server Error
+    request:
+      url: '{{baseUrl}}/session'
+      method: DELETE
+      auth: inherit
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Error interno del servidor al cerrar la sesión",
+            "data": null,
+            "error": {
+              "code": 500,
+              "timestamp": "2026-12-15T16:12:00-04:00"
+            }
+          }

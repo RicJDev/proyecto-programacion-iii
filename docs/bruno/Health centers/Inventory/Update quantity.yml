@@ -1,0 +1,23 @@
+info:
+  name: Update quantity
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/health-centers/:healthCenterId/inventory/:batchId"
+  params:
+    - name: batchId
+      value: "{{batchId}}"
+      type: path
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

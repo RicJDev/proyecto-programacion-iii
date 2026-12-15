@@ -1,6 +1,7 @@
 info:
   name: Statistics
   type: folder
+  seq: 6
 
 request:
   auth: inherit

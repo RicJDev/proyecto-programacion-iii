@@ -3,21 +3,32 @@ info:
   type: http
   seq: 4
   tags:
-  - Users
+    - Users
 http:
   method: PUT
   url: '{{baseUrl}}/users/:userId'
-  headers:
-  - name: Authorization
-    value: Bearer {{token}}
-    description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
   params:
-  - name: userId
-    value: '{{userId}}'
-    type: path
+    - name: userId
+      value: '{{userId}}'
+      type: path
   body:
     type: json
-    data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
+    data: |-
+      {
+        "name": "Carlos Ramírez Actualizado",
+        "email": "carlos.ramirez@sinacim.gob",
+        "role": "doctor",
+        "permissions": [
+          {
+            "name": "users.read",
+            "description": "Permite consultar usuarios"
+          },
+          {
+            "name": "users.write",
+            "description": "Permite crear y actualizar usuarios"
+          }
+        ]
+      }
   auth: inherit
 settings:
   encodeUrl: true
@@ -26,163 +37,239 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 examples:
-- name: 200 Response
-  description: 200 OK
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 200
-    statusText: OK
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: |-
-        {
-          "success": true,
-          "message": "resource updated successfully",
-          "data": {
-            "id": 2,
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor"
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
           }
-        }
-- name: 400 Response
-  description: 400 Bad Request
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 400
-    statusText: Bad Request
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 400,\n    \"message\": \"Datos inválidos\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-- name: 401 Response
-  description: 401 Unauthorized
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 401
-    statusText: Unauthorized
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 401,\n    \"message\": \"Token de autenticación requerido\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-- name: 403 Response
-  description: 403 Forbidden
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 403
-    statusText: Forbidden
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 403,\n    \"message\": \"No tienes permisos para realizar esta acción\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-- name: 404 Response
-  description: 404 Not Found
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 404
-    statusText: Not Found
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 404,\n    \"message\": \"User not found\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-- name: 409 Response
-  description: 409 Conflict
-  request:
-    url: '{{baseUrl}}/users/:userId'
-    method: PUT
-    headers:
-    - name: Authorization
-      value: Bearer {{token}}
-      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
-    params:
-    - name: userId
-      value: '{{userId}}'
-      type: path
-    body:
-      type: json
-      data: "{\n  \"name\": \"Carlos Ramírez Actualizado\",\n  \"email\": \"carlos.ramirez@sinacim.gob\",\n  \"role\": \"doctor\"\n}"
-  response:
-    status: 409
-    statusText: Conflict
-    headers:
-    - name: Content-Type
-      value: application/json
-    body:
-      type: json
-      data: "{\n  \"error\": {\n    \"errorCode\": 409,\n    \"message\": \"Email already in use\",\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "resource updated successfully",
+            "data": {
+              "id": 2,
+              "name": "Carlos Ramírez Actualizado",
+              "email": "carlos.ramirez@sinacim.gob",
+              "role": "doctor",
+              "permissions": [
+                {
+                  "name": "users.read",
+                  "description": "Permite consultar usuarios"
+                },
+                {
+                  "name": "users.write",
+                  "description": "Permite crear y actualizar usuarios"
+                }
+              ]
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez Actualizado",
+            "email": "carlos.ramirez@sinacim.gob",
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"Datos inválidos\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 400,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez Actualizado",
+            "email": "carlos.ramirez@sinacim.gob",
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"Cookie de sesión requerida o inválida\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 401,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez Actualizado",
+            "email": "carlos.ramirez@sinacim.gob",
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"No tienes permisos para realizar esta acción\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 403,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez Actualizado",
+            "email": "carlos.ramirez@sinacim.gob",
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"User not found\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 404,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/users/:userId'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez Actualizado",
+            "email": "carlos.ramirez@sinacim.gob",
+            "role": "doctor",
+            "permissions": [
+              {
+                "name": "users.read",
+                "description": "Permite consultar usuarios"
+              },
+              {
+                "name": "users.write",
+                "description": "Permite crear y actualizar usuarios"
+              }
+            ]
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{\n  \"success\": false,\n  \"message\": \"Email already in use\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 409,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"

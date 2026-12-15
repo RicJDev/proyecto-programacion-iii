@@ -1,0 +1,23 @@
+info:
+  name: Get shipment by id
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/health-centers/:healthCenterId/shipment/:shipmentId"
+  params:
+    - name: shipmentId
+      value: "{{shipmentId}}"
+      type: path
+    - name: healthCenterId
+      value: "{{healthCenterId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
