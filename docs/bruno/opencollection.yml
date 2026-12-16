@@ -1,28 +1,90 @@
 opencollection: 1.0.0
 
 info:
-  name: SINACINM API
+  name: SINACIMN API
   version: v0.0.1
 config:
   proxy:
     inherit: true
     config:
       protocol: http
-      hostname: ''
-      port: ''
+      hostname: ""
+      port: ""
       auth:
-        username: ''
-        password: ''
-      bypassProxy: ''
-
-request:
-  auth: none
+        username: ""
+        password: ""
+      bypassProxy: ""
 
 docs:
   content: |-
-    API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis) y estadísticas.
+    # SINACINM API
 
-    Autenticación: ejecuta primero `Session/Login`. La sesión persistente se mantiene con la cookie HttpOnly `sid`, que Bruno reenvía automáticamente en las peticiones posteriores. No se envía el header `Authorization`.
+    API REST del Sistema Nacional de Inmunización y Control de Vacunación. Permite gestionar identidades y acceso, centros de salud, pacientes, inventario, envíos, catálogo de exámenes, esquemas de vacunación, tarjetas de vacunación, certificados médicos y estadísticas.
+
+    ## Autenticación
+
+    Ejecuta primero `Session/Login`. La sesión persistente se mantiene con la cookie HttpOnly `sid`, que Bruno reenvía automáticamente en las peticiones posteriores. Las peticiones autenticadas no envían el header `Authorization`.
+
+    Las rutas de validación pública (`Validate vaccine card` y `Validate medical certificate`) no requieren sesión y usan `auth: none`.
+
+    ## Formato de respuesta
+
+    Las respuestas exitosas usan el envelope:
+
+    ```json
+    {
+      "success": true,
+      "message": "Recurso procesado correctamente",
+      "data": {}
+    }
+    ```
+
+    Los listados incluyen `pagination`:
+
+    ```json
+    {
+      "success": true,
+      "message": "Listado obtenido correctamente",
+      "data": [],
+      "pagination": {
+        "page": 1,
+        "size": 10,
+        "totalElements": 0,
+        "totalPages": 1
+      }
+    }
+    ```
+
+    Las respuestas de error usan el envelope:
+
+    ```json
+    {
+      "success": false,
+      "message": "Descripción del error",
+      "data": null,
+      "error": {
+        "code": 400,
+        "timestamp": "2026-12-11T10:36:00-04:00"
+      }
+    }
+    ```
+
+    Las operaciones `DELETE` exitosas devuelven `data: null`.
+
+    ## Códigos de estado
+
+    - `200 OK`: consulta, actualización o eliminación exitosa.
+    - `201 Created`: recurso creado correctamente.
+    - `400 Bad Request`: parámetros o cuerpo inválidos.
+    - `401 Unauthorized`: cookie de sesión ausente, inválida o expirada.
+    - `403 Forbidden`: el usuario no tiene el permiso requerido.
+    - `404 Not Found`: recurso inexistente.
+    - `409 Conflict`: conflicto con un recurso existente.
+    - `500 Internal Server Error`: error interno del servidor.
+
+    ## Entorno local
+
+    El entorno `local` define `baseUrl` y las variables de identificadores, códigos y datos de ejemplo. Las variables se actualizan automáticamente al ejecutar las peticiones de creación o consulta correspondientes.
   type: text/markdown
 bundled: false
 extensions:
@@ -30,3 +92,8 @@ extensions:
     ignore:
       - node_modules
       - .git
+    presets:
+      request:
+        type: http
+        url: "{{baseUrl}}/"
+      defaultEnvironment: local

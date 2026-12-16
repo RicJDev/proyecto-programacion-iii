@@ -59,15 +59,15 @@ examples:
                 "id": 1,
                 "name": "Dra. Carmen Mendoza",
                 "email": "admin@salud.gob",
-                "roles": "admin_maestro",
+                "role": "admin_maestro",
                 "permissions": [
                   {
-                    "name": "users.read",
-                    "description": "Permite consultar usuarios"
+                    "name": "users:read",
+                    "description": "Consultar y listar cuentas de usuario existentes."
                   },
                   {
-                    "name": "users.write",
-                    "description": "Permite crear y actualizar usuarios"
+                    "name": "users:create",
+                    "description": "Crear y registrar nuevas cuentas de usuario administrativas en el sistema."
                   }
                 ]
               }

@@ -17,25 +17,24 @@ http:
       {
         "name": "Carlos Ramírez Actualizado",
         "email": "carlos.ramirez@sinacim.gob",
-        "role": "doctor",
-        "permissions": [
-          {
-            "name": "users.read",
-            "description": "Permite consultar usuarios"
-          },
-          {
-            "name": "users.write",
-            "description": "Permite crear y actualizar usuarios"
-          }
-        ]
+        "role": "admin_local"
       }
   auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if (res.status === 200 && d?.id) {
+          bru.setEnvVar('userId', String(d.id));
+        }
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+docs: Actualiza los datos básicos de un usuario existente.
 examples:
   - name: 200 Response
     description: 200 OK
@@ -52,17 +51,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 200
@@ -75,20 +64,22 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "resource updated successfully",
+            "message": "Usuario actualizado correctamente",
             "data": {
               "id": 2,
               "name": "Carlos Ramírez Actualizado",
               "email": "carlos.ramirez@sinacim.gob",
-              "role": "doctor",
+              "role": "admin_local",
               "permissions": [
                 {
-                  "name": "users.read",
-                  "description": "Permite consultar usuarios"
+                  "id": 10,
+                  "name": "recipients:read",
+                  "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
                 },
                 {
-                  "name": "users.write",
-                  "description": "Permite crear y actualizar usuarios"
+                  "id": 9,
+                  "name": "recipients:create",
+                  "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
                 }
               ]
             }
@@ -108,17 +99,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 400
@@ -128,7 +109,16 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"Datos inválidos\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 400,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "Datos del usuario inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 401 Response
     description: 401 Unauthorized
     request:
@@ -144,17 +134,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 401
@@ -164,7 +144,16 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"Cookie de sesión requerida o inválida\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 401,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 403 Response
     description: 403 Forbidden
     request:
@@ -180,17 +169,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 403
@@ -200,7 +179,16 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"No tienes permisos para realizar esta acción\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 403,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 404 Response
     description: 404 Not Found
     request:
@@ -216,17 +204,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 404
@@ -236,7 +214,16 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"User not found\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 404,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "Usuario no encontrado",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 409 Response
     description: 409 Conflict
     request:
@@ -252,17 +239,7 @@ examples:
           {
             "name": "Carlos Ramírez Actualizado",
             "email": "carlos.ramirez@sinacim.gob",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 409
@@ -272,4 +249,13 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"Email already in use\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 409,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "El correo electrónico ya está en uso",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

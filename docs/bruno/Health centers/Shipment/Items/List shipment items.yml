@@ -1,0 +1,240 @@
+info:
+  name: List shipment items
+  type: http
+  seq: 1
+  tags:
+    - Shipment
+http:
+  method: GET
+  url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+  params:
+    - name: healthCenterId
+      value: '{{healthCenterId}}'
+      type: path
+    - name: shipmentId
+      value: '{{shipmentId}}'
+      type: path
+    - name: page
+      value: '1'
+      type: query
+      description: Número de página (opcional, por defecto 1)
+    - name: size
+      value: '10'
+      type: query
+      description: Cantidad de elementos por página (opcional, por defecto 10)
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('shipmentItemId', String(items[0].id));
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Lista los ítems (lotes y cantidades) de un envío.
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+      method: GET
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: shipmentId
+          value: '{{shipmentId}}'
+          type: path
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Ítems del envío obtenidos correctamente",
+            "data": [
+              {
+                "id": 1,
+                "shipmentId": 1,
+                "batchId": 1,
+                "quantity": 100
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "size": 1,
+              "totalElements": 1,
+              "totalPages": 1
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+      method: GET
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: shipmentId
+          value: '{{shipmentId}}'
+          type: path
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Id de envío o centro de salud inválido",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+      method: GET
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: shipmentId
+          value: '{{shipmentId}}'
+          type: path
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+      method: GET
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: shipmentId
+          value: '{{shipmentId}}'
+          type: path
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/shipments/:shipmentId/items'
+      method: GET
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: shipmentId
+          value: '{{shipmentId}}'
+          type: path
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Envío no encontrado",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

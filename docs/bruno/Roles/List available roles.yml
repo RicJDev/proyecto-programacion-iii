@@ -2,31 +2,51 @@ info:
   name: List available roles
   type: http
   seq: 1
-
+  tags:
+    - Roles
 http:
   method: GET
-  url: "{{baseUrl}}/roles?page=&size="
+  url: '{{baseUrl}}/roles'
   params:
     - name: page
-      value: ""
+      value: '1'
       type: query
+      description: Número de página (opcional, por defecto 1)
     - name: size
-      value: ""
+      value: '10'
       type: query
+      description: Cantidad de elementos por página (opcional, por defecto 10)
   auth: inherit
-
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('roleId', String(items[0].id));
+        }
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Lista los roles disponibles con paginación. Requiere el permiso `roles:manage`.
 examples:
   - name: 200 Response
+    description: 200 OK
     request:
-      url: "{{baseUrl}}/roles"
+      url: '{{baseUrl}}/roles'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
       status: 200
       statusText: OK
@@ -38,31 +58,63 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "listado de roles obtenido",
+            "message": "Roles obtenidos correctamente",
             "data": [
               {
                 "id": 1,
-                "role": "admin_maestro",
-                "description": "administrador general",
+                "name": "admin_maestro",
+                "description": "Administrador general del sistema a nivel nacional",
                 "permissions": [
                   {
                     "id": 1,
-                    "name": "write.users",
-                    "description": "crear usuarios"
+                    "name": "users:read",
+                    "description": "Consultar y listar cuentas de usuario existentes."
+                  },
+                  {
+                    "id": 2,
+                    "name": "users:create",
+                    "description": "Crear y registrar nuevas cuentas de usuario administrativas en el sistema."
+                  },
+                  {
+                    "id": 6,
+                    "name": "centers:read",
+                    "description": "Consultar el directorio, ubicación y detalles de centros de salud."
                   }
                 ]
               },
               {
                 "id": 2,
-                "role": "admin_regional",
-                "description": "administrador del estado",
-                "permissions": []
+                "name": "admin_regional",
+                "description": "Administrador regional de los centros de salud de un estado",
+                "permissions": [
+                  {
+                    "id": 6,
+                    "name": "centers:read",
+                    "description": "Consultar el directorio, ubicación y detalles de centros de salud."
+                  },
+                  {
+                    "id": 10,
+                    "name": "recipients:read",
+                    "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                  }
+                ]
               },
               {
                 "id": 3,
-                "role": "admin_local",
-                "description": "administrador del centro de salud",
-                "permissions": []
+                "name": "admin_local",
+                "description": "Administrador local de un centro de salud",
+                "permissions": [
+                  {
+                    "id": 10,
+                    "name": "recipients:read",
+                    "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                  },
+                  {
+                    "id": 9,
+                    "name": "recipients:create",
+                    "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
+                  }
+                ]
               }
             ],
             "pagination": {
@@ -73,32 +125,98 @@ examples:
             }
           }
   - name: 400 Response
+    description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/roles"
+      url: '{{baseUrl}}/roles'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
-      status: 200
-      statusText: OK
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
       body:
-        type: text
-        data: ""
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Parámetros de paginación inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 401 Response
+    description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/roles"
+      url: '{{baseUrl}}/roles'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
-      status: 200
-      statusText: OK
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
       body:
-        type: text
-        data: ""
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 403 Response
+    description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/roles"
+      url: '{{baseUrl}}/roles'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
-      status: 200
-      statusText: OK
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
       body:
-        type: text
-        data: ""
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

@@ -4,10 +4,9 @@ info:
   seq: 3
   tags:
     - Users
-
 http:
   method: POST
-  url: "{{baseUrl}}/users"
+  url: '{{baseUrl}}/users'
   body:
     type: json
     data: |-
@@ -15,20 +14,9 @@ http:
         "name": "Carlos Ramírez",
         "email": "carlos.ramirez@sinacim.gob",
         "password": "Secreto123!",
-        "role": "doctor",
-        "permissions": [
-          {
-            "name": "users.read",
-            "description": "Permite consultar usuarios"
-          },
-          {
-            "name": "users.write",
-            "description": "Permite crear y actualizar usuarios"
-          }
-        ]
+        "role": "admin_local"
       }
   auth: inherit
-
 runtime:
   scripts:
     - type: after-response
@@ -37,19 +25,18 @@ runtime:
         if ((res.status === 200 || res.status === 201) && d?.id) {
           bru.setEnvVar('userId', String(d.id));
         }
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Crea una cuenta de usuario administrativo y le asigna un rol.
 examples:
   - name: 201 Response
     description: 201 Created
     request:
-      url: "{{baseUrl}}/users"
+      url: '{{baseUrl}}/users'
       method: POST
       body:
         type: json
@@ -58,17 +45,7 @@ examples:
             "name": "Carlos Ramírez",
             "email": "carlos.ramirez@sinacim.gob",
             "password": "Secreto123!",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 201
@@ -81,20 +58,22 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "resource created successfully",
+            "message": "Usuario creado correctamente",
             "data": {
-              "id": 4,
+              "id": 2,
               "name": "Carlos Ramírez",
               "email": "carlos.ramirez@sinacim.gob",
-              "role": "doctor",
+              "role": "admin_local",
               "permissions": [
                 {
-                  "name": "users.read",
-                  "description": "Permite consultar usuarios"
+                  "id": 10,
+                  "name": "recipients:read",
+                  "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
                 },
                 {
-                  "name": "users.write",
-                  "description": "Permite crear y actualizar usuarios"
+                  "id": 9,
+                  "name": "recipients:create",
+                  "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
                 }
               ]
             }
@@ -102,7 +81,7 @@ examples:
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/users"
+      url: '{{baseUrl}}/users'
       method: POST
       body:
         type: json
@@ -111,17 +90,7 @@ examples:
             "name": "Carlos Ramírez",
             "email": "carlos.ramirez@sinacim.gob",
             "password": "Secreto123!",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 400
@@ -144,7 +113,7 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/users"
+      url: '{{baseUrl}}/users'
       method: POST
       body:
         type: json
@@ -153,17 +122,7 @@ examples:
             "name": "Carlos Ramírez",
             "email": "carlos.ramirez@sinacim.gob",
             "password": "Secreto123!",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 401
@@ -186,7 +145,7 @@ examples:
   - name: 403 Response
     description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/users"
+      url: '{{baseUrl}}/users'
       method: POST
       body:
         type: json
@@ -195,17 +154,7 @@ examples:
             "name": "Carlos Ramírez",
             "email": "carlos.ramirez@sinacim.gob",
             "password": "Secreto123!",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 403
@@ -228,7 +177,7 @@ examples:
   - name: 409 Response
     description: 409 Conflict
     request:
-      url: "{{baseUrl}}/users"
+      url: '{{baseUrl}}/users'
       method: POST
       body:
         type: json
@@ -237,17 +186,7 @@ examples:
             "name": "Carlos Ramírez",
             "email": "carlos.ramirez@sinacim.gob",
             "password": "Secreto123!",
-            "role": "doctor",
-            "permissions": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "role": "admin_local"
           }
     response:
       status: 409
@@ -260,7 +199,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "Email already in use",
+            "message": "El correo electrónico ya está en uso",
             "data": null,
             "error": {
               "code": 409,

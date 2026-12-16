@@ -3,57 +3,45 @@ info:
   type: http
   seq: 3
   tags:
-    - Vaccine Cards
-
+    - Schemas
 http:
   method: POST
-  url: "{{baseUrl}}/schema"
+  url: '{{baseUrl}}/schemas'
   body:
     type: json
     data: |-
       {
-        "personId": "{{personId}}",
-        "healthCenterId": "{{healthCenterId}}",
-        "issuedAt": "2026-01-10"
+        "ageRange": "0-12 años (Infantil)",
+        "publishedDate": "2026-01-01"
       }
   auth: inherit
-
 runtime:
   scripts:
     - type: after-response
       code: |-
         const d = res.body?.data;
-        if (res.status === 200 && d?.id) {
-          bru.setEnvVar('vaccineCardId', String(d.id));
-        }
-        const items = res.body?.data;
-        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
-          bru.setEnvVar('vaccineCardId', String(items[0].id));
-        }
         if ((res.status === 200 || res.status === 201) && d?.id) {
-          bru.setEnvVar('vaccineCardId', String(d.id));
+          bru.setEnvVar('schemaId', String(d.id));
         }
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Crea un esquema de vacunación con su rango de edad y fecha de publicación. Las vacunas se agregan mediante `Schemas/Vaccines`.
 examples:
   - name: 201 Response
     description: 201 Created
     request:
-      url: "{{baseUrl}}/vaccine-cards"
+      url: '{{baseUrl}}/schemas'
       method: POST
       body:
         type: json
         data: |-
           {
-            "personId": "{{personId}}",
-            "healthCenterId": "{{healthCenterId}}",
-            "issuedAt": "2026-01-10"
+            "ageRange": "0-12 años (Infantil)",
+            "publishedDate": "2026-01-01"
           }
     response:
       status: 201
@@ -66,14 +54,131 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "resource created successfully",
+            "message": "Esquema de vacunación creado correctamente",
             "data": {
-              "id": 2,
-              "code": "VC-2026-0002",
-              "personId": 1,
-              "healthCenterId": 1,
-              "issuedAt": "2026-01-10",
-              "status": "active",
-              "doses": []
+              "id": 3,
+              "ageRange": "0-12 años (Infantil)",
+              "publishedDate": "2026-01-01",
+              "vaccines": []
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/schemas'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ageRange": "0-12 años (Infantil)",
+            "publishedDate": "2026-01-01"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Los datos del esquema de vacunación son inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/schemas'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ageRange": "0-12 años (Infantil)",
+            "publishedDate": "2026-01-01"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/schemas'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ageRange": "0-12 años (Infantil)",
+            "publishedDate": "2026-01-01"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/schemas'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "ageRange": "0-12 años (Infantil)",
+            "publishedDate": "2026-01-01"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Ya existe un esquema con ese rango de edad",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
             }
           }

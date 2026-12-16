@@ -1,41 +1,39 @@
 info:
   name: Remove permission from role
   type: http
-  seq: 3
+  seq: 4
   tags:
-    - Users
-
+    - Roles
 http:
   method: DELETE
-  url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
+  url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
   params:
     - name: roleId
-      value: "{{roleId}}"
+      value: '{{roleId}}'
       type: path
     - name: permissionId
-      value: "{{permissionId}}"
+      value: '{{permissionId}}'
       type: path
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Quita un permiso de un rol.
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: DELETE
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
+          type: path
+        - name: permissionId
+          value: '{{permissionId}}'
           type: path
     response:
       status: 200
@@ -48,25 +46,20 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "Permiso eliminado",
-            "data": {
-              "roleId": 1,
-              "role": "admin_maestro",
-              "description": "administrador general",
-              "permissions": []
-            }
+            "message": "Permiso eliminado del rol correctamente",
+            "data": null
           }
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: DELETE
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
+          type: path
+        - name: permissionId
+          value: '{{permissionId}}'
           type: path
     response:
       status: 400
@@ -79,7 +72,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "id de permiso invalida",
+            "message": "Id de rol o permiso inválido",
             "data": null,
             "error": {
               "code": 400,
@@ -89,14 +82,14 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: DELETE
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
+          type: path
+        - name: permissionId
+          value: '{{permissionId}}'
           type: path
     response:
       status: 401
@@ -119,14 +112,14 @@ examples:
   - name: 403 Response
     description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: DELETE
       params:
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
         - name: permissionId
-          value: ""
+          value: '{{permissionId}}'
           type: path
     response:
       status: 403
@@ -149,14 +142,14 @@ examples:
   - name: 404 Response
     description: 404 Not Found
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: DELETE
       params:
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
         - name: permissionId
-          value: ""
+          value: '{{permissionId}}'
           type: path
     response:
       status: 404
@@ -169,7 +162,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "Permiso no encontrado",
+            "message": "Rol o permiso no encontrado",
             "data": null,
             "error": {
               "code": 404,

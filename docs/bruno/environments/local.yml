@@ -2,7 +2,17 @@ name: local
 variables:
   - name: baseUrl
     value: http://localhost:5000/api
+  - name: sessionExpiresAt
+    value: ""
   - name: userId
+    value:
+      type: number
+      data: "1"
+  - name: roleId
+    value:
+      type: number
+      data: "1"
+  - name: permissionId
     value:
       type: number
       data: "1"
@@ -10,14 +20,18 @@ variables:
     value:
       type: number
       data: "1"
-  - name: personId
+  - name: patientId
     value:
       type: number
       data: "1"
-  - name: sessionExpiresAt
-    value: ""
-  - name: batchCode
-    value: LOT-PENTA-2026-03
+  - name: schemaId
+    value:
+      type: number
+      data: "1"
+  - name: vaccineId
+    value:
+      type: number
+      data: "1"
   - name: batchId
     value:
       type: number
@@ -30,25 +44,23 @@ variables:
     value:
       type: number
       data: "1"
+  - name: shipmentItemId
+    value:
+      type: number
+      data: "1"
   - name: medicalExamId
     value:
       type: number
       data: "1"
-  - name: medicalExamResultId
+  - name: parameterId
     value:
       type: number
       data: "1"
-  - name: vaccineCardId
-    value: VC-2026-0001
-  - name: permissionId
-    value: "1"
-  - name: roleId
-    value: "1"
+  - name: batchCode
+    value: LOT-PENTA-2026-03
   - name: vaccineName
     value: Pentavalente
-  - name: patientId
-    value: "1"
-  - name: schemaId
-    value: "1"
-  - name: vaccineId
-    value: "1"
+  - name: vaccineCardCode
+    value: VC-2026-0001
+  - name: certificateCode
+    value: CERT-2026-0001

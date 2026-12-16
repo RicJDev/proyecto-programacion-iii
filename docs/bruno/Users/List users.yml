@@ -7,19 +7,46 @@ info:
 http:
   method: GET
   url: '{{baseUrl}}/users'
+  params:
+    - name: page
+      value: '1'
+      type: query
+      description: Número de página (opcional, por defecto 1)
+    - name: size
+      value: '10'
+      type: query
+      description: Cantidad de elementos por página (opcional, por defecto 10)
   auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('userId', String(items[0].id));
+        }
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+docs: Lista los usuarios administrativos con paginación.
 examples:
   - name: 200 Response
     description: 200 OK
     request:
       url: '{{baseUrl}}/users'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
       status: 200
       statusText: OK
@@ -31,21 +58,23 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "request successful",
+            "message": "Usuarios obtenidos correctamente",
             "data": [
               {
                 "id": 1,
-                "name": "Administrador SINACIM",
-                "email": "admin@sinacim.gob",
-                "role": "admin",
+                "name": "Dra. Carmen Mendoza",
+                "email": "admin@salud.gob",
+                "role": "admin_maestro",
                 "permissions": [
                   {
-                    "name": "users.read",
-                    "description": "Permite consultar usuarios"
+                    "id": 1,
+                    "name": "users:read",
+                    "description": "Consultar y listar cuentas de usuario existentes."
                   },
                   {
-                    "name": "users.write",
-                    "description": "Permite crear y actualizar usuarios"
+                    "id": 2,
+                    "name": "users:create",
+                    "description": "Crear y registrar nuevas cuentas de usuario administrativas en el sistema."
                   }
                 ]
               },
@@ -53,11 +82,17 @@ examples:
                 "id": 2,
                 "name": "Carlos Ramírez",
                 "email": "carlos.ramirez@sinacim.gob",
-                "role": "doctor",
+                "role": "admin_local",
                 "permissions": [
                   {
-                    "name": "users.read",
-                    "description": "Permite consultar usuarios"
+                    "id": 10,
+                    "name": "recipients:read",
+                    "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                  },
+                  {
+                    "id": 9,
+                    "name": "recipients:create",
+                    "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
                   }
                 ]
               }
@@ -74,6 +109,15 @@ examples:
     request:
       url: '{{baseUrl}}/users'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
       status: 401
       statusText: Unauthorized
@@ -82,12 +126,30 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"Cookie de sesión requerida o inválida\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 401,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
   - name: 403 Response
     description: 403 Forbidden
     request:
       url: '{{baseUrl}}/users'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
       status: 403
       statusText: Forbidden
@@ -96,8 +158,13 @@ examples:
           value: application/json
       body:
         type: json
-        data: "{\n  \"success\": false,\n  \"message\": \"No tienes permisos para realizar esta acción\",\n  \"data\": null,\n  \"error\": {\n    \"code\": 403,\n    \"timestamp\": \"2026-12-11T10:36:00-04:00\"\n  }\n}"
-runtime:
-  scripts:
-    - type: after-response
-      code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('userId', String(items[0].id));\n}"
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

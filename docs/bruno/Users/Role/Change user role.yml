@@ -4,33 +4,43 @@ info:
   seq: 2
   tags:
     - Users
-
 http:
   method: PUT
-  url: "{{baseUrl}}/users/:userId/role"
+  url: '{{baseUrl}}/users/:userId/role'
   params:
     - name: userId
-      value: "{{userId}}"
+      value: '{{userId}}'
       type: path
+  body:
+    type: json
+    data: |-
+      {
+        "role": "admin_local"
+      }
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Cambia el rol asignado a un usuario. El cuerpo recibe el nombre del rol (`role`).
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
-      method: GET
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
       params:
         - name: userId
-          value: "{{userId}}"
+          value: '{{userId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
     response:
       status: 200
       statusText: OK
@@ -42,27 +52,40 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "request successful",
-            "data": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "message": "Rol del usuario actualizado correctamente",
+            "data": {
+              "id": 3,
+              "name": "admin_local",
+              "description": "Administrador local de un centro de salud",
+              "permissions": [
+                {
+                  "id": 10,
+                  "name": "recipients:read",
+                  "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                },
+                {
+                  "id": 9,
+                  "name": "recipients:create",
+                  "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
+                }
+              ]
+            }
           }
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
-      method: GET
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
       params:
         - name: userId
-          value: "{{userId}}"
+          value: '{{userId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
     response:
       status: 400
       statusText: Bad Request
@@ -74,7 +97,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "Invalid user id",
+            "message": "Id de usuario o rol inválido",
             "data": null,
             "error": {
               "code": 400,
@@ -84,12 +107,18 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
-      method: GET
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
       params:
         - name: userId
-          value: "{{userId}}"
+          value: '{{userId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
     response:
       status: 401
       statusText: Unauthorized
@@ -111,12 +140,18 @@ examples:
   - name: 403 Response
     description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
-      method: GET
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
       params:
         - name: userId
-          value: "{{userId}}"
+          value: '{{userId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
     response:
       status: 403
       statusText: Forbidden
@@ -138,12 +173,18 @@ examples:
   - name: 404 Response
     description: 404 Not Found
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
-      method: GET
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
       params:
         - name: userId
-          value: "{{userId}}"
+          value: '{{userId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
     response:
       status: 404
       statusText: Not Found
@@ -155,7 +196,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "User not found",
+            "message": "Usuario o rol no encontrado",
             "data": null,
             "error": {
               "code": 404,

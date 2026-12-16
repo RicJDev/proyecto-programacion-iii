@@ -1,0 +1,302 @@
+info:
+  name: Update vaccine card
+  type: http
+  seq: 4
+  tags:
+    - Vaccine Cards
+http:
+  method: PUT
+  url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+  params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+    - name: healthCenterId
+      value: '{{healthCenterId}}'
+      type: path
+    - name: patientId
+      value: '{{patientId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "schemaId": {{schemaId}},
+        "status": "suspended",
+        "emissionDate": "2026-01-10"
+      }
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if (res.status === 200 && d?.code) {
+          bru.setEnvVar('vaccineCardCode', String(d.code));
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Actualiza el esquema, estatus o fecha de emisión de una tarjeta de vacunación.
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Tarjeta de vacunación actualizada correctamente",
+            "data": {
+              "id": 1,
+              "code": "VC-2026-0001",
+              "patientId": 1,
+              "schemaId": 1,
+              "status": "suspended",
+              "emissionDate": "2026-01-10",
+              "doses": [
+                {
+                  "id": 1,
+                  "batchId": 3,
+                  "lotNumber": "LOT-PENTA-2026-03",
+                  "healthCenterId": 1,
+                  "dateTime": "2026-02-01T10:30:00-04:00"
+                }
+              ]
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Los datos de la tarjeta de vacunación son inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Tarjeta de vacunación no encontrada",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: PUT
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "schemaId": {{schemaId}},
+            "status": "suspended",
+            "emissionDate": "2026-01-10"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "El paciente ya posee una tarjeta para ese esquema",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

@@ -3,23 +3,50 @@ info:
   type: http
   seq: 1
   tags:
-    - Medical_Exams
+    - Medical Exams
 http:
   method: GET
   url: '{{baseUrl}}/medical-exams'
+  params:
+    - name: page
+      value: '1'
+      type: query
+      description: Número de página (opcional, por defecto 1)
+    - name: size
+      value: '10'
+      type: query
+      description: Cantidad de elementos por página (opcional, por defecto 10)
   auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('medicalExamId', String(items[0].id));
+        }
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+docs: Lista el catálogo de exámenes médicos con sus parámetros de referencia.
 examples:
   - name: 200 Response
     description: 200 OK
     request:
       url: '{{baseUrl}}/medical-exams'
       method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
     response:
       status: 200
       statusText: OK
@@ -31,17 +58,22 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "request successful",
+            "message": "Exámenes médicos obtenidos correctamente",
             "data": [
               {
-                "id": 0,
-                "name": "",
-                "description": "",
+                "id": 1,
+                "name": "Hemograma completo",
+                "description": "Evaluación hematológica básica",
                 "parameters": [
                   {
-                    "id": 0,
-                    "min": 0,
-                    "max": 0
+                    "id": 1,
+                    "min": 12,
+                    "max": 17.5
+                  },
+                  {
+                    "id": 2,
+                    "min": 4.5,
+                    "max": 11
                   }
                 ]
               }
@@ -53,7 +85,99 @@ examples:
               "totalPages": 1
             }
           }
-runtime:
-  scripts:
-    - type: after-response
-      code: "const items = res.body?.data;\nif (res.status === 200 && Array.isArray(items) && items[0]?.id) {\n  bru.setEnvVar('medicalExamId', String(items[0].id));\n}"
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/medical-exams'
+      method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Parámetros de paginación inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/medical-exams'
+      method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/medical-exams'
+      method: GET
+      params:
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

@@ -1,42 +1,52 @@
 info:
   name: Update role permission
   type: http
-  seq: 4
+  seq: 3
   tags:
-    - Users
-
+    - Roles
 http:
   method: PUT
-  url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
+  url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
   params:
     - name: roleId
-      value: "{{roleId}}"
+      value: '{{roleId}}'
       type: path
     - name: permissionId
-      value: "{{permissionId}}"
+      value: '{{permissionId}}'
       type: path
+  body:
+    type: json
+    data: |-
+      {
+        "permissionId": 2
+      }
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
+docs: Reemplaza el permiso indicado en la ruta por el permiso enviado en el cuerpo (`permissionId`).
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
+        - name: permissionId
+          value: '{{permissionId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
     response:
       status: 200
       statusText: OK
@@ -48,32 +58,31 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "Permiso modificado",
+            "message": "Permiso del rol actualizado correctamente",
             "data": {
-              "roleId": 1,
-              "role": "admin_maestro",
-              "description": "administrador general",
-              "permissions": [
-               {
-                  "id": 2,
-                  "name": "read.permissions",
-                  "description": "leer permisos disponibles"
-                }
-              ]
+              "id": 2,
+              "name": "users:create",
+              "description": "Crear y registrar nuevas cuentas de usuario administrativas en el sistema."
             }
           }
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
+        - name: permissionId
+          value: '{{permissionId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
     response:
       status: 400
       statusText: Bad Request
@@ -85,7 +94,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "id de permiso invalida",
+            "message": "Id de rol o permiso inválido",
             "data": null,
             "error": {
               "code": 400,
@@ -95,15 +104,21 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
       params:
-        - name: permissionId
-          value: ""
-          type: path
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
+        - name: permissionId
+          value: '{{permissionId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
     response:
       status: 401
       statusText: Unauthorized
@@ -125,15 +140,21 @@ examples:
   - name: 403 Response
     description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
       params:
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
         - name: permissionId
-          value: ""
+          value: '{{permissionId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
     response:
       status: 403
       statusText: Forbidden
@@ -155,15 +176,21 @@ examples:
   - name: 404 Response
     description: 404 Not Found
     request:
-      url: "{{baseUrl}}/roles/:roleId/permissions/:permissionId"
-      method: GET
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
       params:
         - name: roleId
-          value: ""
+          value: '{{roleId}}'
           type: path
         - name: permissionId
-          value: ""
+          value: '{{permissionId}}'
           type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
     response:
       status: 404
       statusText: Not Found
@@ -175,10 +202,46 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "Permiso no encontrado",
+            "message": "Rol o permiso no encontrado",
             "data": null,
             "error": {
               "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/roles/:roleId/permissions/:permissionId'
+      method: PUT
+      params:
+        - name: roleId
+          value: '{{roleId}}'
+          type: path
+        - name: permissionId
+          value: '{{permissionId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "permissionId": 2
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "El nuevo permiso ya está asignado al rol",
+            "data": null,
+            "error": {
+              "code": 409,
               "timestamp": "2026-12-11T10:36:00-04:00"
             }
           }
