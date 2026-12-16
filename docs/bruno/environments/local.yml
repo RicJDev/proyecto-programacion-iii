@@ -48,3 +48,7 @@ variables:
     value: Pentavalente
   - name: patientId
     value: "1"
+  - name: schemaId
+    value: "1"
+  - name: vaccineId
+    value: "1"

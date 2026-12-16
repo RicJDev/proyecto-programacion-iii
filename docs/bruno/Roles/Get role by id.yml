@@ -18,3 +18,38 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    request:
+      url: "{{baseUrl}}/roles/:roleId"
+      method: GET
+      params:
+        - name: roleId
+          value: "{{roleId}}"
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Rol obtenido",
+            "data": {
+              "roleId": 1,
+              "role": "admin_maestro",
+              "description": "administrador general",
+              "permissions": [
+                {
+                  "id": 1,
+                  "name": "write.users",
+                  "description": "crear usuarios"
+                }
+              ]
+            }
+          }

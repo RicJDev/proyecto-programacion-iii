@@ -1,24 +1,43 @@
 info:
-  name: List vaccine cards
+  name: List vaccine schemas
   type: http
   seq: 1
   tags:
     - Vaccine Cards
+
 http:
   method: GET
-  url: '{{baseUrl}}/vaccine-cards'
+  url: "{{baseUrl}}/schema"
   auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if (res.status === 200 && d?.id) {
+          bru.setEnvVar('vaccineCardId', String(d.id));
+        }
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('vaccineCardId', String(items[0].id));
+        }
+        if ((res.status === 200 || res.status === 201) && d?.id) {
+          bru.setEnvVar('vaccineCardId', String(d.id));
+        }
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: '{{baseUrl}}/vaccine-cards'
+      url: "{{baseUrl}}/vaccine-cards"
       method: GET
     response:
       status: 200
@@ -49,18 +68,3 @@ examples:
               "totalPages": 1
             }
           }
-runtime:
-  scripts:
-    - type: after-response
-      code: |-
-        const d = res.body?.data;
-        if (res.status === 200 && d?.id) {
-          bru.setEnvVar('vaccineCardId', String(d.id));
-        }
-        const items = res.body?.data;
-        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
-          bru.setEnvVar('vaccineCardId', String(items[0].id));
-        }
-        if ((res.status === 200 || res.status === 201) && d?.id) {
-          bru.setEnvVar('vaccineCardId', String(d.id));
-        }

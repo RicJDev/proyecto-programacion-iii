@@ -1,5 +1,5 @@
 info:
-  name: List vaccine batches
+  name: List batches
   type: http
   seq: 1
 

@@ -6,6 +6,13 @@ info:
 http:
   method: POST
   url: "{{baseUrl}}/roles"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "enfermera",
+        "description": "la que inyecta, chamo"
+      }
   auth: inherit
 
 settings:
@@ -14,3 +21,28 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    request:
+      url: "{{baseUrl}}/roles"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Rol creado exitosamente",
+            "data": {
+              "id": 4,
+              "role": "enfermera",
+              "description": "la que inyecta, chamo",
+              "permissions": []
+            }
+          }

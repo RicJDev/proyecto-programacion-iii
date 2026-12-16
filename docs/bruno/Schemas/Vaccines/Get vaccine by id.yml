@@ -1,0 +1,23 @@
+info:
+  name: Get vaccine by id
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/schema/:schemaId/vaccines/:vaccineId"
+  params:
+    - name: vaccineId
+      value: "{{vaccineId}}"
+      type: path
+    - name: schemaId
+      value: "{{schemaId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -6,7 +6,7 @@ info:
     - Users
 
 http:
-  method: PATCH
+  method: PUT
   url: "{{baseUrl}}/users/:userId/role"
   params:
     - name: userId

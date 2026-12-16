@@ -1,0 +1,20 @@
+info:
+  name: Add vaccine to schema
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/schema/:schemaId/vaccines"
+  params:
+    - name: schemaId
+      value: "{{schemaId}}"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

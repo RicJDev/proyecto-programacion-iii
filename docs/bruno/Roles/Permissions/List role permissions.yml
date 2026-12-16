@@ -25,11 +25,11 @@ examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
+      url: "{{baseUrl}}/roles/:roleId/permissions"
       method: GET
       params:
-        - name: userId
-          value: "{{userId}}"
+        - name: roleId
+          value: ""
           type: path
     response:
       status: 200
@@ -42,26 +42,28 @@ examples:
         data: |-
           {
             "success": true,
-            "message": "request successful",
-            "data": [
-              {
-                "name": "users.read",
-                "description": "Permite consultar usuarios"
-              },
-              {
-                "name": "users.write",
-                "description": "Permite crear y actualizar usuarios"
-              }
-            ]
+            "message": "Permisos del rol obtenidos",
+            "data": {
+              "roleId": 1,
+              "role": "admin_maestro",
+              "description": "administrador general",
+              "permissions": [
+                {
+                  "id": 1,
+                  "name": "write.users",
+                  "description": "crear usuarios"
+                }
+              ]
+            }
           }
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
+      url: "{{baseUrl}}/roles/:roleId/permissions"
       method: GET
       params:
-        - name: userId
-          value: "{{userId}}"
+        - name: roleId
+          value: ""
           type: path
     response:
       status: 400
@@ -74,7 +76,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "Invalid user id",
+            "message": "id de rol invalida",
             "data": null,
             "error": {
               "code": 400,
@@ -84,11 +86,11 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
+      url: "{{baseUrl}}/roles/:roleId/permissions"
       method: GET
       params:
-        - name: userId
-          value: "{{userId}}"
+        - name: roleId
+          value: ""
           type: path
     response:
       status: 401
@@ -111,11 +113,11 @@ examples:
   - name: 403 Response
     description: 403 Forbidden
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
+      url: "{{baseUrl}}/roles/:roleId/permissions"
       method: GET
       params:
-        - name: userId
-          value: "{{userId}}"
+        - name: roleId
+          value: ""
           type: path
     response:
       status: 403
@@ -138,11 +140,11 @@ examples:
   - name: 404 Response
     description: 404 Not Found
     request:
-      url: "{{baseUrl}}/users/:userId/permissions"
+      url: "{{baseUrl}}/roles/:roleId/permissions"
       method: GET
       params:
-        - name: userId
-          value: "{{userId}}"
+        - name: roleId
+          value: ""
           type: path
     response:
       status: 404
@@ -155,7 +157,7 @@ examples:
         data: |-
           {
             "success": false,
-            "message": "User not found",
+            "message": "Rol no encontrado",
             "data": null,
             "error": {
               "code": 404,

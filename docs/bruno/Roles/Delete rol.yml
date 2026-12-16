@@ -18,3 +18,27 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    request:
+      url: "{{baseUrl}}/roles/:roleId"
+      method: DELETE
+      params:
+        - name: roleId
+          value: "{{roleId}}"
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Rol eliminado con éxito",
+            "data": null
+          }

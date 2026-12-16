@@ -7,7 +7,7 @@ info:
 
 http:
   method: POST
-  url: '{{baseUrl}}/session'
+  url: "{{baseUrl}}/session"
   body:
     type: json
     data: |-
@@ -38,7 +38,7 @@ examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: '{{baseUrl}}/session'
+      url: "{{baseUrl}}/session"
       method: POST
       body:
         type: json
@@ -67,9 +67,7 @@ examples:
                 "id": 1,
                 "name": "Dra. Carmen Mendoza",
                 "email": "admin@salud.gob",
-                "roles": [
-                  "admin_maestro"
-                ],
+                "role": "admin_maestro",
                 "permissions": [
                   {
                     "name": "users.read",
@@ -86,7 +84,7 @@ examples:
   - name: 400 Response
     description: 400 Bad Request
     request:
-      url: '{{baseUrl}}/session'
+      url: "{{baseUrl}}/session"
       method: POST
       body:
         type: json
@@ -115,14 +113,14 @@ examples:
   - name: 401 Response
     description: 401 Unauthorized
     request:
-      url: '{{baseUrl}}/session'
+      url: "{{baseUrl}}/session"
       method: POST
       body:
         type: json
         data: |-
           {
             "email": "admin@salud.gob",
-            "password": "Secreto123!"
+            "password": "contraseña errada"
           }
     response:
       status: 401
@@ -145,7 +143,7 @@ examples:
   - name: 500 Response
     description: 500 Internal Server Error
     request:
-      url: '{{baseUrl}}/session'
+      url: "{{baseUrl}}/session"
       method: POST
       body:
         type: json

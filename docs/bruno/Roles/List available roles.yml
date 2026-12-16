@@ -5,7 +5,14 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/roles"
+  url: "{{baseUrl}}/roles?page=&size="
+  params:
+    - name: page
+      value: ""
+      type: query
+    - name: size
+      value: ""
+      type: query
   auth: inherit
 
 settings:
@@ -14,3 +21,84 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    request:
+      url: "{{baseUrl}}/roles"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "listado de roles obtenido",
+            "data": [
+              {
+                "id": 1,
+                "role": "admin_maestro",
+                "description": "administrador general",
+                "permissions": [
+                  {
+                    "id": 1,
+                    "name": "write.users",
+                    "description": "crear usuarios"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "role": "admin_regional",
+                "description": "administrador del estado",
+                "permissions": []
+              },
+              {
+                "id": 3,
+                "role": "admin_local",
+                "description": "administrador del centro de salud",
+                "permissions": []
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "size": 3,
+              "totalElements": 3,
+              "totalPages": 1
+            }
+          }
+  - name: 400 Response
+    request:
+      url: "{{baseUrl}}/roles"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    request:
+      url: "{{baseUrl}}/roles"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 403 Response
+    request:
+      url: "{{baseUrl}}/roles"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""

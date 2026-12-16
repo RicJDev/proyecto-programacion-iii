@@ -1,39 +1,50 @@
 info:
-  name: Update vaccine card
+  name: Update vaccine schema
   type: http
   seq: 4
   tags:
     - Vaccine Cards
+
 http:
   method: PUT
-  url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+  url: "{{baseUrl}}/schema/:vaccineCardCode"
   params:
     - name: vaccineCardCode
-      value: '{{vaccineCardCode}}'
+      value: "{{vaccineCardCode}}"
       type: path
   body:
     type: json
-    data: "{\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"status\": \"active\"\n}"
+    data: |-
+      {
+        "healthCenterId": "{{healthCenterId}}",
+        "status": "active"
+      }
   auth: inherit
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+      url: "{{baseUrl}}/vaccine-cards/:vaccineCardCode"
       method: PUT
       params:
         - name: vaccineCardCode
-          value: '{{vaccineCardCode}}'
+          value: "{{vaccineCardCode}}"
           type: path
       body:
         type: json
-        data: "{\n  \"healthCenterId\": \"{{healthCenterId}}\",\n  \"status\": \"active\"\n}"
+        data: |-
+          {
+            "healthCenterId": "{{healthCenterId}}",
+            "status": "active"
+          }
     response:
       status: 200
       statusText: OK

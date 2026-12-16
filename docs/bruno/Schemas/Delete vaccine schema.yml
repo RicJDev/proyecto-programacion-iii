@@ -1,32 +1,35 @@
 info:
-  name: Delete vaccine card
+  name: Delete vaccine schema
   type: http
   seq: 5
   tags:
     - Vaccine Cards
+
 http:
   method: DELETE
-  url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+  url: "{{baseUrl}}/schema/:vaccineCardCode"
   params:
     - name: vaccineCardCode
-      value: '{{vaccineCardCode}}'
+      value: "{{vaccineCardCode}}"
       type: path
   auth: inherit
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
 examples:
   - name: 200 Response
     description: 200 OK
     request:
-      url: '{{baseUrl}}/vaccine-cards/:vaccineCardCode'
+      url: "{{baseUrl}}/vaccine-cards/:vaccineCardCode"
       method: DELETE
       params:
         - name: vaccineCardCode
-          value: '{{vaccineCardCode}}'
+          value: "{{vaccineCardCode}}"
           type: path
     response:
       status: 200

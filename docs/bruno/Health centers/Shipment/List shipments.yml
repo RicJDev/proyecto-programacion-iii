@@ -5,8 +5,11 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/health-centers/:healthCenterId/shipment"
+  url: "{{baseUrl}}/health-centers/:healthCenterId/shipment?before="
   params:
+    - name: before
+      value: ""
+      type: query
     - name: healthCenterId
       value: "{{healthCenterId}}"
       type: path
