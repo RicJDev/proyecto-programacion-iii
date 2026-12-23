@@ -1,0 +1,208 @@
+info:
+  name: Create user
+  type: http
+  seq: 3
+  tags:
+    - Users
+http:
+  method: POST
+  url: '{{baseUrl}}/users'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Carlos Ramírez",
+        "email": "carlos.ramirez@sinacim.gob",
+        "password": "Secreto123!",
+        "role": "admin_local"
+      }
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if ((res.status === 200 || res.status === 201) && d?.id) {
+          bru.setEnvVar('userId', String(d.id));
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Crea una cuenta de usuario administrativo y le asigna un rol.
+examples:
+  - name: 201 Response
+    description: 201 Created
+    request:
+      url: '{{baseUrl}}/users'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez",
+            "email": "carlos.ramirez@sinacim.gob",
+            "password": "Secreto123!",
+            "role": "admin_local"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Usuario creado correctamente",
+            "data": {
+              "id": 2,
+              "name": "Carlos Ramírez",
+              "email": "carlos.ramirez@sinacim.gob",
+              "role": "admin_local",
+              "permissions": [
+                {
+                  "id": 10,
+                  "name": "recipients:read",
+                  "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                },
+                {
+                  "id": 9,
+                  "name": "recipients:create",
+                  "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
+                }
+              ]
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/users'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez",
+            "email": "carlos.ramirez@sinacim.gob",
+            "password": "Secreto123!",
+            "role": "admin_local"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "El nombre es requerido",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/users'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez",
+            "email": "carlos.ramirez@sinacim.gob",
+            "password": "Secreto123!",
+            "role": "admin_local"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/users'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez",
+            "email": "carlos.ramirez@sinacim.gob",
+            "password": "Secreto123!",
+            "role": "admin_local"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/users'
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "Carlos Ramírez",
+            "email": "carlos.ramirez@sinacim.gob",
+            "password": "Secreto123!",
+            "role": "admin_local"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "El correo electrónico ya está en uso",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

@@ -1,0 +1,16 @@
+info:
+  name: Session
+  type: folder
+  seq: 1
+
+request:
+  auth: none
+
+docs: |-
+  # Sesiones persistentes con cookies
+
+  El servidor crea la sesión y devuelve el identificador en una cookie `sid` con `HttpOnly`, `SameSite=Strict`, `Path=/api` y `Max-Age=86400` (`Secure` cuando se usa HTTPS).
+
+  Bruno guarda y reenvía la cookie automáticamente entre las peticiones de la colección, por lo que no se envía el header `Authorization`. El valor de la cookie y el id de la sesión no se exponen en el body de las respuestas.
+
+  Ciclo: `Login` (POST) → `Request session` (GET) → `Renew session` (PUT) → `Logout` (DELETE).

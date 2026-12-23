@@ -1,0 +1,265 @@
+info:
+  name: Add batch to inventory
+  type: http
+  seq: 3
+  tags:
+    - Inventory
+http:
+  method: POST
+  url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+  params:
+    - name: healthCenterId
+      value: '{{healthCenterId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "vaccineId": {{vaccineId}},
+        "lotNumber": "LOT-BCG-2026-01",
+        "expirationDate": "2027-12-31",
+        "quantityAvailable": 250
+      }
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const d = res.body?.data;
+        if ((res.status === 200 || res.status === 201) && d?.batchId) {
+          bru.setEnvVar('batchId', String(d.batchId));
+          bru.setEnvVar('inventoryId', String(d.inventoryId ?? d.id));
+          if (d.lotNumber) bru.setEnvVar('batchCode', String(d.lotNumber));
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Registra un lote de vacuna en el inventario de un centro de salud con su cantidad disponible.
+examples:
+  - name: 201 Response
+    description: 201 Created
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Lote agregado al inventario correctamente",
+            "data": {
+              "id": 1,
+              "inventoryId": 1,
+              "batchId": 1,
+              "lotNumber": "LOT-BCG-2026-01",
+              "expirationDate": "2027-12-31",
+              "quantityAvailable": 250,
+              "vaccine": {
+                "id": 1,
+                "name": "BCG",
+                "type": "Bacteriana"
+              }
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Los datos del lote o del inventario son inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Centro de salud o vacuna no encontrado",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/inventory'
+      method: POST
+      params:
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "vaccineId": {{vaccineId}},
+            "lotNumber": "LOT-BCG-2026-01",
+            "expirationDate": "2027-12-31",
+            "quantityAvailable": 250
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "El lote ya está registrado en el inventario del centro de salud",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

@@ -1,0 +1,242 @@
+info:
+  name: List health centers
+  type: http
+  seq: 1
+  tags:
+    - Health Centers
+http:
+  method: GET
+  url: '{{baseUrl}}/health-centers'
+  params:
+    - name: state
+      value: ''
+      type: query
+      description: Filtra por nombre de estado
+      disabled: true
+    - name: parish
+      value: ''
+      type: query
+      description: Filtra por nombre de parroquia
+      disabled: true
+    - name: page
+      value: '1'
+      type: query
+      description: Número de página (opcional, por defecto 1)
+    - name: size
+      value: '10'
+      type: query
+      description: Cantidad de elementos por página (opcional, por defecto 10)
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body?.data;
+        if (res.status === 200 && Array.isArray(items) && items[0]?.id) {
+          bru.setEnvVar('healthCenterId', String(items[0].id));
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Lista los centros de salud. Permite filtrar por estado y parroquia y soporta paginación.
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/health-centers'
+      method: GET
+      params:
+        - name: state
+          value: ''
+          type: query
+          description: Filtra por nombre de estado
+          disabled: true
+        - name: parish
+          value: ''
+          type: query
+          description: Filtra por nombre de parroquia
+          disabled: true
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Centros de salud obtenidos correctamente",
+            "data": [
+              {
+                "id": 3,
+                "name": "Centro de Salud Los Rosales",
+                "address": "Av. Principal de Los Rosales, Caracas",
+                "state": {
+                  "id": 1,
+                  "name": "Distrito Capital"
+                },
+                "parish": {
+                  "id": 1120,
+                  "name": "Catedral"
+                }
+              },
+              {
+                "id": 4,
+                "name": "Hospital Vargas de Caracas",
+                "address": "Esquina San Lorenzo, Parroquia Catedral, Caracas",
+                "state": {
+                  "id": 1,
+                  "name": "Distrito Capital"
+                },
+                "parish": {
+                  "id": 1120,
+                  "name": "Catedral"
+                }
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "size": 2,
+              "totalElements": 2,
+              "totalPages": 1
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/health-centers'
+      method: GET
+      params:
+        - name: state
+          value: ''
+          type: query
+          description: Filtra por nombre de estado
+          disabled: true
+        - name: parish
+          value: ''
+          type: query
+          description: Filtra por nombre de parroquia
+          disabled: true
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Parámetros de consulta inválidos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/health-centers'
+      method: GET
+      params:
+        - name: state
+          value: ''
+          type: query
+          description: Filtra por nombre de estado
+          disabled: true
+        - name: parish
+          value: ''
+          type: query
+          description: Filtra por nombre de parroquia
+          disabled: true
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/health-centers'
+      method: GET
+      params:
+        - name: state
+          value: ''
+          type: query
+          description: Filtra por nombre de estado
+          disabled: true
+        - name: parish
+          value: ''
+          type: query
+          description: Filtra por nombre de parroquia
+          disabled: true
+        - name: page
+          value: '1'
+          type: query
+          description: Número de página (opcional, por defecto 1)
+        - name: size
+          value: '10'
+          type: query
+          description: Cantidad de elementos por página (opcional, por defecto 10)
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

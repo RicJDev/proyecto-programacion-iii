@@ -1,0 +1,174 @@
+info:
+  name: Login
+  type: http
+  seq: 1
+  tags:
+    - Session
+
+http:
+  method: POST
+  url: "{{baseUrl}}/session"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "admin@salud.gob",
+        "password": "password123"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.body?.data;
+        if ((res.status === 200 || res.status === 201) && data) {
+          if (data.expiresAt) bru.setEnvVar("sessionExpiresAt", data.expiresAt);
+          if (data.user?.id) bru.setEnvVar("userId", String(data.user.id));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: "{{baseUrl}}/session"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "admin@salud.gob",
+            "password": "password123"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Set-Cookie
+          value: sid=ses_01JDQ8Z5K4M6N7P8R9S0T1V2W3; Path=/api; Max-Age=86400; HttpOnly; SameSite=Strict
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Inicio de sesión exitoso",
+            "data": {
+              "expiresAt": "2026-12-16T14:30:00-04:00",
+              "user": {
+                "id": 1,
+                "name": "Dra. Carmen Mendoza",
+                "email": "admin@salud.gob",
+                "role": "admin_maestro",
+                "permissions": [
+                  {
+                    "name": "users:read",
+                    "description": "Consultar y listar cuentas de usuario existentes."
+                  },
+                  {
+                    "name": "users:create",
+                    "description": "Crear y registrar nuevas cuentas de usuario administrativas en el sistema."
+                  }
+                ]
+              }
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/session"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "admin@salud.gob"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Correo electrónico y contraseña son requeridos",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-15T14:30:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/session"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "admin@salud.gob",
+            "password": "contraseña errada"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Credenciales inválidas",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-15T14:30:00-04:00"
+            }
+          }
+  - name: 500 Response
+    description: 500 Internal Server Error
+    request:
+      url: "{{baseUrl}}/session"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "admin@salud.gob",
+            "password": "password123"
+          }
+    response:
+      status: 500
+      statusText: Internal Server Error
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Error interno del servidor al procesar el inicio de sesión",
+            "data": null,
+            "error": {
+              "code": 500,
+              "timestamp": "2026-12-15T14:30:00-04:00"
+            }
+          }
+
+docs: Crea una sesión persistente. La respuesta incluye la cookie `sid` que Bruno reenvía automáticamente en las siguientes peticiones. El valor de la cookie no se expone en variables de entorno ni el id de la sesión en el body; solo se devuelven `expiresAt` y los datos del usuario.

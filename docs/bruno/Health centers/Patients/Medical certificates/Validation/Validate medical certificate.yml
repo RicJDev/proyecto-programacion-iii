@@ -1,0 +1,103 @@
+info:
+  name: Validate medical certificate
+  type: http
+  seq: 1
+  tags:
+    - Medical Certificates
+http:
+  method: GET
+  url: '{{baseUrl}}/medical-certificates/:certificateCode/validation'
+  params:
+    - name: certificateCode
+      value: '{{certificateCode}}'
+      type: path
+  auth: none
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Valida públicamente un certificado médico mediante su código único. No requiere sesión y no expone datos personales sensibles.
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/medical-certificates/:certificateCode/validation'
+      method: GET
+      params:
+        - name: certificateCode
+          value: '{{certificateCode}}'
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Certificado médico válido",
+            "data": {
+              "code": "CERT-2026-0001",
+              "valid": true,
+              "date": "2026-01-15T10:45:00-04:00"
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/medical-certificates/:certificateCode/validation'
+      method: GET
+      params:
+        - name: certificateCode
+          value: '{{certificateCode}}'
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Código de certificado inválido",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/medical-certificates/:certificateCode/validation'
+      method: GET
+      params:
+        - name: certificateCode
+          value: '{{certificateCode}}'
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Certificado médico no encontrado",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

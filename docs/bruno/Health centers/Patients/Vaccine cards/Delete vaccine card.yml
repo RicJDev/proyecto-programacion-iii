@@ -1,0 +1,222 @@
+info:
+  name: Delete vaccine card
+  type: http
+  seq: 5
+  tags:
+    - Vaccine Cards
+http:
+  method: DELETE
+  url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+  params:
+    - name: vaccineCardCode
+      value: '{{vaccineCardCode}}'
+      type: path
+    - name: healthCenterId
+      value: '{{healthCenterId}}'
+      type: path
+    - name: patientId
+      value: '{{patientId}}'
+      type: path
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Elimina una tarjeta de vacunación que no tenga dosis registradas.
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Tarjeta de vacunación eliminada correctamente",
+            "data": null
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Código de tarjeta inválido",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Tarjeta de vacunación no encontrada",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 409 Response
+    description: 409 Conflict
+    request:
+      url: '{{baseUrl}}/health-centers/:healthCenterId/patients/:patientId/vaccine-cards/:vaccineCardCode'
+      method: DELETE
+      params:
+        - name: vaccineCardCode
+          value: '{{vaccineCardCode}}'
+          type: path
+        - name: healthCenterId
+          value: '{{healthCenterId}}'
+          type: path
+        - name: patientId
+          value: '{{patientId}}'
+          type: path
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "La tarjeta tiene dosis registradas",
+            "data": null,
+            "error": {
+              "code": 409,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }

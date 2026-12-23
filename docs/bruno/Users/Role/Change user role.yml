@@ -1,0 +1,205 @@
+info:
+  name: Change user role
+  type: http
+  seq: 2
+  tags:
+    - Users
+http:
+  method: PUT
+  url: '{{baseUrl}}/users/:userId/role'
+  params:
+    - name: userId
+      value: '{{userId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "role": "admin_local"
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: Cambia el rol asignado a un usuario. El cuerpo recibe el nombre del rol (`role`).
+examples:
+  - name: 200 Response
+    description: 200 OK
+    request:
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "message": "Rol del usuario actualizado correctamente",
+            "data": {
+              "id": 3,
+              "name": "admin_local",
+              "description": "Administrador local de un centro de salud",
+              "permissions": [
+                {
+                  "id": 10,
+                  "name": "recipients:read",
+                  "description": "Buscar y consultar expedientes de pacientes por cédula de identidad o nombre."
+                },
+                {
+                  "id": 9,
+                  "name": "recipients:create",
+                  "description": "Dar de alta a un nuevo ciudadano/paciente en el sistema."
+                }
+              ]
+            }
+          }
+  - name: 400 Response
+    description: 400 Bad Request
+    request:
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Id de usuario o rol inválido",
+            "data": null,
+            "error": {
+              "code": 400,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 401 Response
+    description: 401 Unauthorized
+    request:
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Cookie de sesión requerida o inválida",
+            "data": null,
+            "error": {
+              "code": 401,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 403 Response
+    description: 403 Forbidden
+    request:
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "No tienes permisos para realizar esta acción",
+            "data": null,
+            "error": {
+              "code": 403,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
+  - name: 404 Response
+    description: 404 Not Found
+    request:
+      url: '{{baseUrl}}/users/:userId/role'
+      method: PUT
+      params:
+        - name: userId
+          value: '{{userId}}'
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "role": "admin_local"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "message": "Usuario o rol no encontrado",
+            "data": null,
+            "error": {
+              "code": 404,
+              "timestamp": "2026-12-11T10:36:00-04:00"
+            }
+          }
