@@ -1,2 +1,10 @@
 export { notFoundHandler } from './notFound'
 export { errorHandler, type HttpError } from './errorHandler'
+export {
+  scope,
+  buildHealthCenterScopeWhere,
+  type AuthUserPayload,
+  type GeographicScope,
+  type ScopeOptions,
+  type ScopeParamNames,
+} from './scope'
