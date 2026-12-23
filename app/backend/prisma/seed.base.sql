@@ -5,7 +5,7 @@
 -- =============================================================================
 
 -- ESTADOS (25 Entidades Federales)
-INSERT INTO `estado` (`id`, `nombre`) VALUES
+INSERT IGNORE INTO `estado` (`id`, `nombre`) VALUES
 (1, 'Amazonas'),
 (2, 'Anzoátegui'),
 (3, 'Apure'),
@@ -34,7 +34,7 @@ INSERT INTO `estado` (`id`, `nombre`) VALUES
 ON DUPLICATE KEY UPDATE `nombre` = VALUES(`nombre`);
 
 -- MUNICIPIOS (335 Municipios de Venezuela)
-INSERT INTO `municipio` (`id`, `id_estado`, `nombre`) VALUES
+INSERT IGNORE INTO `municipio` (`id`, `id_estado`, `nombre`) VALUES
 (1, 1, 'Alto Orinoco'),
 (2, 1, 'Atabapo'),
 (3, 1, 'Atures'),
@@ -373,7 +373,7 @@ INSERT INTO `municipio` (`id`, `id_estado`, `nombre`) VALUES
 ON DUPLICATE KEY UPDATE `id_estado` = VALUES(`id_estado`), `nombre` = VALUES(`nombre`);
 
 -- PARROQUIAS (1138 Parroquias de Venezuela)
-INSERT INTO `parroquia` (`id`, `id_municipio`, `nombre`) VALUES
+INSERT IGNORE INTO `parroquia` (`id`, `id_municipio`, `nombre`) VALUES
 (1, 1, 'Alto Orinoco'),
 (2, 1, 'Huachamacare Acanaña'),
 (3, 1, 'Marawaka Toky Shamanaña'),

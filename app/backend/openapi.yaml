@@ -1,0 +1,2525 @@
+openapi: 3.0.0
+info:
+  title: SINACINM API
+  version: 1.0.0
+  description: |-
+    API REST del sistema de vacunación SINACIM. Permite gestionar usuarios, personas, centros de salud, tarjetas de vacunación (con sus dosis), exámenes médicos, inventario de biológicos, envíos y estadísticas.
+
+servers:
+  - url: "http://localhost:5000/api"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    AuthorizationHeader:
+      name: Authorization
+      in: header
+      required: true
+      description: Token de acceso JWT en formato Bearer (`Bearer {{token}}`).
+      schema:
+        type: string
+        example: "Bearer {{token}}"
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - role
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+      required:
+        - name
+        - email
+        - password
+        - role
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+      required:
+        - name
+        - email
+        - role
+    Batch:
+      type: object
+      properties:
+        id:
+          type: integer
+        vaccineId:
+          type: integer
+        vaccine:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            type:
+              type: string
+        lotNumber:
+          type: string
+        expirationDate:
+          type: string
+          format: date
+      required:
+        - id
+        - vaccineId
+        - lotNumber
+        - expirationDate
+    InventoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        healthCenterId:
+          type: integer
+        healthCenter:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        batchId:
+          type: integer
+        batch:
+          $ref: "#/components/schemas/Batch"
+        quantityAvailable:
+          type: integer
+      required:
+        - id
+        - healthCenterId
+        - batchId
+        - quantityAvailable
+    ShipmentItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        batchId:
+          type: integer
+        lotNumber:
+          type: string
+        vaccine:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            type:
+              type: string
+        quantity:
+          type: integer
+      required:
+        - id
+        - batchId
+        - quantity
+    Shipment:
+      type: object
+      properties:
+        id:
+          type: integer
+        healthCenterId:
+          type: integer
+        healthCenter:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        orderCode:
+          type: string
+        senderName:
+          type: string
+        date:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - pending
+            - in_transit
+            - received
+            - cancelled
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShipmentItem"
+      required:
+        - id
+        - healthCenterId
+        - orderCode
+        - senderName
+        - date
+        - status
+        - items
+    MedicalExamParameter:
+      type: object
+      properties:
+        id:
+          type: integer
+        min:
+          type: number
+        max:
+          type: number
+      required:
+        - id
+        - min
+        - max
+    MedicalExam:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicalExamParameter"
+      required:
+        - id
+        - name
+        - parameters
+    MedicalExamResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        personId:
+          type: integer
+        person:
+          type: object
+          properties:
+            id:
+              type: integer
+            firstName:
+              type: string
+            lastName:
+              type: string
+            identificationNumber:
+              type: string
+              nullable: true
+        parameterId:
+          type: integer
+        parameter:
+          type: object
+          properties:
+            id:
+              type: integer
+            min:
+              type: number
+            max:
+              type: number
+            exam:
+              type: object
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+        value:
+          type: number
+        date:
+          type: string
+          format: date-time
+        outOfRange:
+          type: boolean
+      required:
+        - id
+        - personId
+        - parameterId
+        - parameter
+        - value
+        - date
+        - outOfRange
+    Vaccine:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+      required:
+        - id
+        - name
+        - type
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      security: []
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+            example:
+              email: admin@sinacim.gob
+              password: Secreto123!
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MDAwMDAwMH0.signature_example
+                user:
+                  id: 1
+                  name: Administrador SINACIM
+                  email: admin@sinacim.gob
+                  role: admin
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Invalid credentials
+  /users:
+    get:
+      summary: List users
+      tags:
+        - Users
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+              example:
+                - id: 1
+                  name: Administrador SINACIM
+                  email: admin@sinacim.gob
+                  role: admin
+                - id: 2
+                  name: Carlos Ramírez
+                  email: carlos.ramirez@sinacim.gob
+                  role: doctor
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+    post:
+      summary: Create user
+      tags:
+        - Users
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+            example:
+              name: Carlos Ramírez
+              email: carlos.ramirez@sinacim.gob
+              password: Secreto123!
+              role: doctor
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              example:
+                id: 4
+                name: Carlos Ramírez
+                email: carlos.ramirez@sinacim.gob
+                role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: El nombre es requerido
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "409":
+          description: 409 Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email already in use
+  "/users/{userId}":
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get user by id
+      tags:
+        - Users
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              example:
+                id: 2
+                name: Carlos Ramírez
+                email: carlos.ramirez@sinacim.gob
+                role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Invalid user id
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: User not found
+    put:
+      summary: Update user
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+            example:
+              name: Carlos Ramírez Actualizado
+              email: carlos.ramirez@sinacim.gob
+              role: doctor
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              example:
+                id: 2
+                name: Carlos Ramírez Actualizado
+                email: carlos.ramirez@sinacim.gob
+                role: doctor
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Datos inválidos
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: User not found
+        "409":
+          description: 409 Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email already in use
+    delete:
+      summary: Delete user
+      tags:
+        - Users
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: User deleted
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Invalid user id
+        "401":
+          description: 401 Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Token de autenticación requerido
+        "403":
+          description: 403 Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permisos para realizar esta acción
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: User not found
+  /persons:
+    get:
+      summary: List persons
+      tags:
+        - Persons
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    firstName:
+                      type: string
+                    secondName:
+                      type: string
+                      nullable: true
+                    lastName:
+                      type: string
+                    secondLastName:
+                      type: string
+                      nullable: true
+                    identificationNumber:
+                      type: string
+                      nullable: true
+                    birthday:
+                      type: string
+                      format: date-time
+                    genre:
+                      type: string
+                    weight:
+                      type: number
+              example:
+                - id: 1
+                  firstName: Ana
+                  secondName: null
+                  lastName: Gómez
+                  secondLastName: null
+                  identificationNumber: V-12345678
+                  birthday: "2021-03-15T00:00:00.000Z"
+                  genre: F
+                  weight: 0
+                - id: 2
+                  firstName: Luis
+                  secondName: null
+                  lastName: Martínez
+                  secondLastName: null
+                  identificationNumber: V-87654321
+                  birthday: "2022-07-02T00:00:00.000Z"
+                  genre: M
+                  weight: 0
+    post:
+      summary: Create person
+      tags:
+        - Persons
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - birthday
+                - genre
+              properties:
+                firstName:
+                  type: string
+                secondName:
+                  type: string
+                  nullable: true
+                lastName:
+                  type: string
+                secondLastName:
+                  type: string
+                  nullable: true
+                identificationNumber:
+                  type: string
+                  nullable: true
+                birthday:
+                  type: string
+                  format: date
+                genre:
+                  type: string
+                weight:
+                  type: number
+            example:
+              firstName: Ana
+              lastName: Gómez
+              identificationNumber: V-12345678
+              birthday: "2021-03-15"
+              genre: F
+              weight: 0
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  firstName:
+                    type: string
+                  secondName:
+                    type: string
+                    nullable: true
+                  lastName:
+                    type: string
+                  secondLastName:
+                    type: string
+                    nullable: true
+                  identificationNumber:
+                    type: string
+                    nullable: true
+                  birthday:
+                    type: string
+                    format: date-time
+                  genre:
+                    type: string
+                  weight:
+                    type: number
+              example:
+                id: 3
+                firstName: Ana
+                secondName: null
+                lastName: Gómez
+                secondLastName: null
+                identificationNumber: V-12345678
+                birthday: "2021-03-15T00:00:00.000Z"
+                genre: F
+                weight: 0
+  "/persons/{personId}":
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get person by id
+      tags:
+        - Persons
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  firstName:
+                    type: string
+                  secondName:
+                    type: string
+                    nullable: true
+                  lastName:
+                    type: string
+                  secondLastName:
+                    type: string
+                    nullable: true
+                  identificationNumber:
+                    type: string
+                    nullable: true
+                  birthday:
+                    type: string
+                    format: date-time
+                  genre:
+                    type: string
+                  weight:
+                    type: number
+              example:
+                id: 1
+                firstName: Ana
+                secondName: null
+                lastName: Gómez
+                secondLastName: null
+                identificationNumber: V-12345678
+                birthday: "2021-03-15T00:00:00.000Z"
+                genre: F
+                weight: 0
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Person not found
+    put:
+      summary: Update person
+      tags:
+        - Persons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - birthday
+                - genre
+              properties:
+                firstName:
+                  type: string
+                secondName:
+                  type: string
+                  nullable: true
+                lastName:
+                  type: string
+                secondLastName:
+                  type: string
+                  nullable: true
+                identificationNumber:
+                  type: string
+                  nullable: true
+                birthday:
+                  type: string
+                  format: date
+                genre:
+                  type: string
+                weight:
+                  type: number
+            example:
+              firstName: Ana María
+              lastName: Gómez
+              identificationNumber: V-12345678
+              birthday: "2021-03-15"
+              genre: F
+              weight: 12.5
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  firstName:
+                    type: string
+                  secondName:
+                    type: string
+                    nullable: true
+                  lastName:
+                    type: string
+                  secondLastName:
+                    type: string
+                    nullable: true
+                  identificationNumber:
+                    type: string
+                    nullable: true
+                  birthday:
+                    type: string
+                    format: date-time
+                  genre:
+                    type: string
+                  weight:
+                    type: number
+              example:
+                id: 1
+                firstName: Ana María
+                secondName: null
+                lastName: Gómez
+                secondLastName: null
+                identificationNumber: V-12345678
+                birthday: "2021-03-15T00:00:00.000Z"
+                genre: F
+                weight: 12.5
+    delete:
+      summary: Delete person
+      tags:
+        - Persons
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Person deleted
+  /health-centers:
+    get:
+      summary: List health centers
+      tags:
+        - Health Centers
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    address:
+                      type: string
+                    idParish:
+                      type: integer
+                    parish:
+                      type: string
+                    municipality:
+                      type: string
+                    state:
+                      type: string
+              example:
+                - id: 1
+                  name: Centro de Salud Los Rosales
+                  address: "Av. Principal de Los Rosales, Caracas"
+                  idParish: 1120
+                  parish: Catedral
+                  municipality: Libertador
+                  state: Distrito Capital
+    post:
+      summary: Create health center
+      tags:
+        - Health Centers
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - address
+                - idParish
+              properties:
+                name:
+                  type: string
+                address:
+                  type: string
+                idParish:
+                  type: integer
+            example:
+              name: Centro de Salud Los Rosales
+              address: "Av. Principal de Los Rosales, Caracas"
+              idParish: 1120
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  idParish:
+                    type: integer
+                  parish:
+                    type: string
+                  municipality:
+                    type: string
+                  state:
+                    type: string
+              example:
+                id: 3
+                name: Centro de Salud Los Rosales
+                address: "Av. Principal de Los Rosales, Caracas"
+                idParish: 1120
+                parish: Catedral
+                municipality: Libertador
+                state: Distrito Capital
+  "/health-centers/{healthCenterId}":
+    parameters:
+      - name: healthCenterId
+        in: path
+        required: true
+        schema:
+          type: integer
+        example: 1
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get health center by id
+      tags:
+        - Health Centers
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  idParish:
+                    type: integer
+                  parish:
+                    type: string
+                  municipality:
+                    type: string
+                  state:
+                    type: string
+              example:
+                id: 1
+                name: Centro de Salud Los Rosales
+                address: "Av. Principal de Los Rosales, Caracas"
+                idParish: 1120
+                parish: Catedral
+                municipality: Libertador
+                state: Distrito Capital
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Health center not found
+    put:
+      summary: Update health center
+      tags:
+        - Health Centers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - address
+                - idParish
+              properties:
+                name:
+                  type: string
+                address:
+                  type: string
+                idParish:
+                  type: integer
+            example:
+              name: Centro de Salud Los Rosales II
+              address: "Av. Principal de Los Rosales, Caracas"
+              idParish: 1120
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  idParish:
+                    type: integer
+                  parish:
+                    type: string
+                  municipality:
+                    type: string
+                  state:
+                    type: string
+              example:
+                id: 1
+                name: Centro de Salud Los Rosales II
+                address: "Av. Principal de Los Rosales, Caracas"
+                idParish: 1120
+                parish: Catedral
+                municipality: Libertador
+                state: Distrito Capital
+    delete:
+      summary: Delete health center
+      tags:
+        - Health Centers
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Health center deleted
+  /vaccine-cards:
+    get:
+      summary: List vaccine cards
+      tags:
+        - Vaccine Cards
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    personId:
+                      type: integer
+                    healthCenterId:
+                      type: integer
+                      nullable: true
+                    status:
+                      type: string
+                    doses:
+                      type: array
+                      items: {}
+              example:
+                - code: VC-2026-0001
+                  personId: 1
+                  healthCenterId: 1
+                  status: active
+                  doses: []
+    post:
+      summary: Create vaccine card
+      tags:
+        - Vaccine Cards
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - personId
+                - healthCenterId
+                - issuedAt
+              properties:
+                personId:
+                  type: integer
+                healthCenterId:
+                  type: integer
+                issuedAt:
+                  type: string
+                  format: date
+            example:
+              personId: 1
+              healthCenterId: 1
+              issuedAt: "2026-01-10"
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  personId:
+                    type: integer
+                  healthCenterId:
+                    type: integer
+                    nullable: true
+                  issuedAt:
+                    type: string
+                    format: date
+                  status:
+                    type: string
+                  doses:
+                    type: array
+                    items: {}
+              example:
+                code: VC-2026-0002
+                personId: 1
+                healthCenterId: 1
+                issuedAt: "2026-01-10"
+                status: active
+                doses: []
+  "/vaccine-cards/{vaccineCardCode}":
+    parameters:
+      - name: vaccineCardCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: "{{vaccineCardCode}}"
+    get:
+      summary: Get vaccine card by code
+      security: []
+      tags:
+        - Vaccine Cards
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  personId:
+                    type: integer
+                  healthCenterId:
+                    type: integer
+                    nullable: true
+                  issuedAt:
+                    type: string
+                    format: date
+                  status:
+                    type: string
+                  doses:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        vaccine:
+                          type: string
+                        doseNumber:
+                          type: integer
+                        appliedAt:
+                          type: string
+                          format: date
+                        batch:
+                          type: string
+                        healthCenterId:
+                          type: integer
+              example:
+                code: VC-2026-0001
+                personId: 1
+                healthCenterId: 1
+                issuedAt: "2026-01-10"
+                status: active
+                doses:
+                  - vaccine: BCG
+                    doseNumber: 1
+                    appliedAt: "2021-03-16"
+                    batch: LOT-2021-0101
+                    healthCenterId: 1
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Vaccine card not found
+    put:
+      summary: Update vaccine card
+      tags:
+        - Vaccine Cards
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - healthCenterId
+                - status
+              properties:
+                healthCenterId:
+                  type: integer
+                status:
+                  type: string
+            example:
+              healthCenterId: 1
+              status: active
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  personId:
+                    type: integer
+                  healthCenterId:
+                    type: integer
+                    nullable: true
+                  status:
+                    type: string
+                  doses:
+                    type: array
+                    items: {}
+              example:
+                code: VC-2026-0001
+                personId: 1
+                healthCenterId: 1
+                status: active
+                doses: []
+    delete:
+      summary: Delete vaccine card
+      tags:
+        - Vaccine Cards
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Vaccine card deleted
+  "/vaccine-cards/{vaccineCardCode}/doses":
+    parameters:
+      - name: vaccineCardCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: "{{vaccineCardCode}}"
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    post:
+      summary: Add dose to vaccine card
+      tags:
+        - Vaccine Cards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - vaccine
+                - doseNumber
+                - appliedAt
+                - batch
+                - healthCenterId
+              properties:
+                vaccine:
+                  type: string
+                doseNumber:
+                  type: integer
+                appliedAt:
+                  type: string
+                  format: date
+                batch:
+                  type: string
+                healthCenterId:
+                  type: integer
+            example:
+              vaccine: Pentavalente
+              doseNumber: 1
+              appliedAt: "2026-02-01"
+              batch: LOT-2026-0415
+              healthCenterId: 1
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  doses:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        vaccine:
+                          type: string
+                        doseNumber:
+                          type: integer
+                        appliedAt:
+                          type: string
+                          format: date
+                        batch:
+                          type: string
+                        healthCenterId:
+                          type: integer
+              example:
+                code: VC-2026-0001
+                doses:
+                  - vaccine: Pentavalente
+                    doseNumber: 1
+                    appliedAt: "2026-02-01"
+                    batch: LOT-2026-0415
+                    healthCenterId: 1
+  /stats/coverage:
+    get:
+      summary: Vaccination coverage
+      tags:
+        - Statistics
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: vaccine
+          in: query
+          required: true
+          description: Nombre de la vacuna (obligatorio)
+          schema:
+            type: string
+          example: Pentavalente
+        - name: doseNumber
+          in: query
+          description: Número de dosis (opcional)
+          schema:
+            type: integer
+          example: 1
+        - name: groupBy
+          in: query
+          description: "Agrupación: healthCenter | parish | municipality | state"
+          schema:
+            type: string
+          example: parish
+        - name: state
+          in: query
+          description: Filtra por estado (opcional)
+          schema:
+            type: string
+          example: Distrito Capital
+        - name: from
+          in: query
+          description: Fecha inicial de aplicación (opcional)
+          schema:
+            type: string
+            format: date
+          example: "2026-01-01"
+        - name: to
+          in: query
+          description: Fecha final de aplicación (opcional)
+          schema:
+            type: string
+            format: date
+          example: "2026-12-31"
+        - name: municipality
+          in: query
+          description: Filtra por municipio (opcional)
+          schema:
+            type: string
+          example: ""
+        - name: parish
+          in: query
+          description: Filtra por parroquia (opcional)
+          schema:
+            type: string
+          example: ""
+        - name: healthCenterId
+          in: query
+          description: Filtra por centro de salud (opcional)
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vaccine:
+                    type: string
+                  groupBy:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        group:
+                          type: string
+                        dosesApplied:
+                          type: integer
+                        population:
+                          type: integer
+                        coverage:
+                          type: number
+              example:
+                vaccine: Pentavalente
+                groupBy: parish
+                data:
+                  - group: El Recreo
+                    dosesApplied: 420
+                    population: 500
+                    coverage: 84.0
+                  - group: Catedral
+                    dosesApplied: 310
+                    population: 400
+                    coverage: 77.5
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: vaccine is required
+  "/stats/batch/{batchCode}/health-centers":
+    get:
+      summary: Health centers by batch
+      tags:
+        - Statistics
+      parameters:
+        - name: batchCode
+          in: path
+          required: true
+          description: Código del lote de vacuna
+          schema:
+            type: string
+          example: "{{batchCode}}"
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: from
+          in: query
+          description: Fecha inicial (opcional)
+          schema:
+            type: string
+            format: date
+          example: "2026-01-01"
+        - name: to
+          in: query
+          description: Fecha final (opcional)
+          schema:
+            type: string
+            format: date
+          example: "2026-12-31"
+        - name: state
+          in: query
+          description: Filtra por estado (opcional)
+          schema:
+            type: string
+          example: ""
+        - name: parish
+          in: query
+          description: Filtra por parroquia (opcional)
+          schema:
+            type: string
+          example: ""
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batchCode:
+                    type: string
+                  healthCenters:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        state:
+                          type: string
+                        parish:
+                          type: string
+                        dosesApplied:
+                          type: integer
+              example:
+                batchCode: LOT-2026-0415
+                healthCenters:
+                  - id: 1
+                    name: Centro de Salud Los Rosales
+                    state: Distrito Capital
+                    parish: El Recreo
+                    dosesApplied: 125
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: Batch not found
+  /vaccines:
+    get:
+      summary: List vaccines
+      tags:
+        - Vaccines
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vaccine"
+  /batches:
+    get:
+      summary: List vaccine batches
+      tags:
+        - Inventory
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: vaccineId
+          in: query
+          schema:
+            type: integer
+        - name: expiringBefore
+          in: query
+          description: Fecha límite de expiración (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Batch"
+    post:
+      summary: Create vaccine batch
+      tags:
+        - Inventory
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - vaccineId
+                - lotNumber
+                - expirationDate
+              properties:
+                vaccineId:
+                  type: integer
+                lotNumber:
+                  type: string
+                expirationDate:
+                  type: string
+                  format: date
+            example:
+              vaccineId: 1
+              lotNumber: LOT-BCG-2027-01
+              expirationDate: "2027-12-31"
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Batch"
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /batches/{batchId}:
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get batch by id
+      tags:
+        - Inventory
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Batch"
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Update batch
+      tags:
+        - Inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - vaccineId
+                - lotNumber
+                - expirationDate
+              properties:
+                vaccineId:
+                  type: integer
+                lotNumber:
+                  type: string
+                expirationDate:
+                  type: string
+                  format: date
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Batch"
+    delete:
+      summary: Delete batch
+      tags:
+        - Inventory
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "409":
+          description: Batch is referenced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /inventory:
+    get:
+      summary: List inventory
+      tags:
+        - Inventory
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: healthCenterId
+          in: query
+          schema:
+            type: integer
+        - name: batchId
+          in: query
+          schema:
+            type: integer
+        - name: vaccineId
+          in: query
+          schema:
+            type: integer
+        - name: lowStock
+          in: query
+          description: Devuelve registros con cantidad menor o igual al valor indicado
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+    post:
+      summary: Create or update inventory entry
+      tags:
+        - Inventory
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - healthCenterId
+                - batchId
+                - quantityAvailable
+              properties:
+                healthCenterId:
+                  type: integer
+                batchId:
+                  type: integer
+                quantityAvailable:
+                  type: integer
+                  minimum: 0
+            example:
+              healthCenterId: 1
+              batchId: 1
+              quantityAvailable: 250
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+        "404":
+          description: Health center or batch not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /inventory/{inventoryId}:
+    parameters:
+      - name: inventoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get inventory entry by id
+      tags:
+        - Inventory
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Update inventory quantity
+      tags:
+        - Inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - quantityAvailable
+              properties:
+                quantityAvailable:
+                  type: integer
+                  minimum: 0
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+    delete:
+      summary: Delete inventory entry
+      tags:
+        - Inventory
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /inventory/{inventoryId}/adjust:
+    parameters:
+      - name: inventoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    post:
+      summary: Adjust inventory quantity
+      description: Suma o resta existencias. Un delta negativo no puede dejar el stock por debajo de cero.
+      tags:
+        - Inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - delta
+              properties:
+                delta:
+                  type: integer
+                  description: Positivo incrementa, negativo decrementa
+            example:
+              delta: -5
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+        "409":
+          description: Stock insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /shipments:
+    get:
+      summary: List shipments
+      tags:
+        - Shipments
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: healthCenterId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          description: pending, in_transit, received o cancelled
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shipment"
+    post:
+      summary: Create shipment
+      description: Si el estatus es received, incrementa automáticamente el inventario del centro.
+      tags:
+        - Shipments
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - healthCenterId
+                - orderCode
+                - senderName
+                - items
+              properties:
+                healthCenterId:
+                  type: integer
+                orderCode:
+                  type: string
+                senderName:
+                  type: string
+                date:
+                  type: string
+                  format: date-time
+                status:
+                  type: string
+                  description: pending, in_transit, received o cancelled
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required:
+                      - batchId
+                      - quantity
+                    properties:
+                      batchId:
+                        type: integer
+                      quantity:
+                        type: integer
+                        minimum: 1
+            example:
+              healthCenterId: 1
+              orderCode: ORD-2026-0001
+              senderName: Ministerio del Poder Popular para la Salud
+              status: received
+              items:
+                - batchId: 1
+                  quantity: 100
+                - batchId: 2
+                  quantity: 50
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "400":
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /shipments/{shipmentId}:
+    parameters:
+      - name: shipmentId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get shipment by id
+      tags:
+        - Shipments
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Update shipment
+      description: Al pasar a received se suma el stock una sola vez. No se puede revertir un envío recibido.
+      tags:
+        - Shipments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderCode:
+                  type: string
+                senderName:
+                  type: string
+                date:
+                  type: string
+                  format: date-time
+                status:
+                  type: string
+            example:
+              status: received
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "409":
+          description: Envío ya recibido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Delete shipment
+      tags:
+        - Shipments
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "409":
+          description: Envío ya recibido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /medical-exams:
+    get:
+      summary: List medical exams
+      tags:
+        - Medical Exams
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalExam"
+    post:
+      summary: Create medical exam
+      tags:
+        - Medical Exams
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                parameters:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - min
+                      - max
+                    properties:
+                      min:
+                        type: number
+                      max:
+                        type: number
+            example:
+              name: Hemograma completo
+              description: Evaluación hematológica básica
+              parameters:
+                - min: 12
+                  max: 17.5
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExam"
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /medical-exams/{examId}:
+    parameters:
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get medical exam by id
+      tags:
+        - Medical Exams
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExam"
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Update medical exam
+      tags:
+        - Medical Exams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExam"
+    delete:
+      summary: Delete medical exam
+      tags:
+        - Medical Exams
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "409":
+          description: Examen con resultados registrados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /medical-exams/{examId}/parameters:
+    parameters:
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    post:
+      summary: Add parameter to medical exam
+      tags:
+        - Medical Exams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - min
+                - max
+              properties:
+                min:
+                  type: number
+                max:
+                  type: number
+            example:
+              min: 70
+              max: 100
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExamParameter"
+  /medical-exams/{examId}/parameters/{parameterId}:
+    parameters:
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: parameterId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    put:
+      summary: Update medical exam parameter
+      tags:
+        - Medical Exams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - min
+                - max
+              properties:
+                min:
+                  type: number
+                max:
+                  type: number
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExamParameter"
+    delete:
+      summary: Delete medical exam parameter
+      tags:
+        - Medical Exams
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "409":
+          description: Parámetro con resultados registrados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /medical-exam-results:
+    get:
+      summary: List medical exam results
+      tags:
+        - Medical Exams
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+        - name: personId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalExamResult"
+    post:
+      summary: Register medical exam result
+      tags:
+        - Medical Exams
+      parameters:
+        - $ref: "#/components/parameters/AuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - personId
+                - parameterId
+                - value
+              properties:
+                personId:
+                  type: integer
+                parameterId:
+                  type: integer
+                value:
+                  type: number
+                date:
+                  type: string
+                  format: date-time
+            example:
+              personId: 1
+              parameterId: 1
+              value: 14.8
+              date: "2026-01-15T10:00:00Z"
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExamResult"
+        "404":
+          description: Persona o parámetro no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /medical-exam-results/{resultId}:
+    parameters:
+      - name: resultId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - $ref: "#/components/parameters/AuthorizationHeader"
+    get:
+      summary: Get medical exam result by id
+      tags:
+        - Medical Exams
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExamResult"
+        "404":
+          description: 404 Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Update medical exam result
+      tags:
+        - Medical Exams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                parameterId:
+                  type: integer
+                value:
+                  type: number
+                date:
+                  type: string
+                  format: date-time
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalExamResult"
+    delete:
+      summary: Delete medical exam result
+      tags:
+        - Medical Exams
+      responses:
+        "200":
+          description: 200 OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
