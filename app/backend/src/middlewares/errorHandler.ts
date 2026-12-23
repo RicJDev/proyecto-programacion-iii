@@ -18,7 +18,7 @@ export function errorHandler(
 
   res.status(statusCode).json({
     success: false,
-    message: err.message || 'Error interno del servidor',
+    message: 'Error interno del servidor',
     ...(process.env.NODE_ENV !== 'production' ? { stack: err.stack } : {}),
   })
 }
