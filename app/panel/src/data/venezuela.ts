@@ -1,21 +1,21 @@
 // Datos territoriales de Venezuela para el registro en cascada
 
 export interface ParishItem {
-  id: string;
-  name: string;
+  id: string
+  name: string
 }
 
 export interface MunicipalityItem {
-  id: string;
-  name: string;
-  parishes: ParishItem[];
+  id: string
+  name: string
+  parishes: ParishItem[]
 }
 
 export interface StateItem {
-  id: string;
-  name: string;
-  code: string;
-  municipalities: MunicipalityItem[];
+  id: string
+  name: string
+  code: string
+  municipalities: MunicipalityItem[]
 }
 
 export const VENEZUELA_STATES: StateItem[] = [
@@ -154,5 +154,4 @@ export const VENEZUELA_STATES: StateItem[] = [
       },
     ],
   },
-];
-
+]

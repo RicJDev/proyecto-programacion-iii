@@ -61,7 +61,7 @@ export function StatCard({
             </span>
           ) : null}
         </p>
-        {(trend || descriptionText) ? (
+        {trend || descriptionText ? (
           <div className='mt-2 flex flex-wrap items-center gap-2 text-[11px]'>
             {trend ? (
               <span

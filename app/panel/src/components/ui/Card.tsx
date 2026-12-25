@@ -64,7 +64,10 @@ export function CardContent({ className = '', children, ...rest }: CardProps) {
 
 export function CardBody({ className = '', children, ...rest }: CardProps) {
   return (
-    <CardContent className={className} {...rest}>
+    <CardContent
+      className={className}
+      {...rest}
+    >
       {children}
     </CardContent>
   )

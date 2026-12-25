@@ -6,8 +6,8 @@ import type {
   ImmunizationRecord,
   MedicalCertificate,
   UserSession,
-} from '../types/models';
-import { ROLE_PERMISSIONS, type UserRole } from '../types/permissions';
+} from '../types/models'
+import { ROLE_PERMISSIONS, type UserRole } from '../types/permissions'
 
 export const DEMO_USERS: Record<UserRole, UserSession> = {
   admin_maestro: {
@@ -47,7 +47,7 @@ export const DEMO_USERS: Record<UserRole, UserSession> = {
     centroSalud: 'Ambulatorio La Victoria',
     permissions: ROLE_PERMISSIONS.personal_inmunizador,
   },
-};
+}
 
 export const INITIAL_CENTERS: HealthCenter[] = [
   {
@@ -105,7 +105,7 @@ export const INITIAL_CENTERS: HealthCenter[] = [
     status: 'activo',
     phone: '0241-822-4455',
   },
-];
+]
 
 export const INITIAL_VACCINES: Vaccine[] = [
   {
@@ -122,7 +122,8 @@ export const INITIAL_VACCINES: Vaccine[] = [
     type: 'Combinada bacteriana y vírica',
     totalRequiredDoses: 3,
     targetGroup: 'Infantes (2, 4 y 6 meses)',
-    description: 'Difteria, Tétanos, Tos Ferina, Hepatitis B y Haemophilus Influenzae b.',
+    description:
+      'Difteria, Tétanos, Tos Ferina, Hepatitis B y Haemophilus Influenzae b.',
   },
   {
     id: 3,
@@ -164,7 +165,7 @@ export const INITIAL_VACCINES: Vaccine[] = [
     targetGroup: 'Niños de 1 a 5 años',
     description: 'Sarampión, Rubéola y Parotiditis.',
   },
-];
+]
 
 export const INITIAL_BATCHES: VaccineBatch[] = [
   {
@@ -217,7 +218,7 @@ export const INITIAL_BATCHES: VaccineBatch[] = [
     availableDoses: 310,
     expirationDate: '2026-12-31',
   },
-];
+]
 
 export const INITIAL_RECIPIENTS: Recipient[] = [
   {
@@ -261,7 +262,7 @@ export const INITIAL_RECIPIENTS: Recipient[] = [
     parentName: 'Carlos Ramírez López',
     parentRelationship: 'Padre',
   },
-];
+]
 
 export const INITIAL_IMMUNIZATIONS: ImmunizationRecord[] = [
   {
@@ -309,7 +310,7 @@ export const INITIAL_IMMUNIZATIONS: ImmunizationRecord[] = [
     administeredBy: 'Enf. Marcos Duarte',
     dateTime: 'Hoy, 10:45 AM',
   },
-];
+]
 
 export const INITIAL_CERTIFICATES: MedicalCertificate[] = [
   {
@@ -334,5 +335,4 @@ export const INITIAL_CERTIFICATES: MedicalCertificate[] = [
     issuedAt: '2026-11-08',
     status: 'valido',
   },
-];
-
+]

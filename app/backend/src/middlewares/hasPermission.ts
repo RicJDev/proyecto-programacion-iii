@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
+import { failed } from '@utils/response'
 
 function normalize(value: string) {
   return value.trim().toLowerCase()
@@ -12,9 +13,14 @@ export function hasPermission(...required: string[]) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!req.user) {
-        res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-          error: 'Token de autenticación requerido',
-        })
+        res
+          .status(constants.HTTP_STATUS_UNAUTHORIZED)
+          .json(
+            failed(
+              constants.HTTP_STATUS_UNAUTHORIZED,
+              'Token de autenticación requerido',
+            ),
+          )
         return
       }
 
@@ -33,9 +39,14 @@ export function hasPermission(...required: string[]) {
       })
 
       if (!dbUser) {
-        res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-          error: 'Token inválido o expirado',
-        })
+        res
+          .status(constants.HTTP_STATUS_UNAUTHORIZED)
+          .json(
+            failed(
+              constants.HTTP_STATUS_UNAUTHORIZED,
+              'Token inválido o expirado',
+            ),
+          )
         return
       }
 
@@ -52,9 +63,14 @@ export function hasPermission(...required: string[]) {
 
       const allowed = requiredNorm.some((p) => granted.has(p))
       if (!allowed) {
-        res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-          error: 'No tienes permisos para realizar esta acción',
-        })
+        res
+          .status(constants.HTTP_STATUS_FORBIDDEN)
+          .json(
+            failed(
+              constants.HTTP_STATUS_FORBIDDEN,
+              'No tienes permisos para realizar esta acción',
+            ),
+          )
         return
       }
 

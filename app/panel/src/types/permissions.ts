@@ -37,15 +37,12 @@ export const PERMISSIONS = {
   REPORTS_NATIONAL: 'reports:national',
   REPORTS_REGIONAL: 'reports:regional',
   REPORTS_LOCAL: 'reports:local',
-} as const;
+} as const
 
-export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
 
 export type UserRole =
-  | 'admin_maestro'
-  | 'admin_regional'
-  | 'admin_local'
-  | 'personal_inmunizador';
+  'admin_maestro' | 'admin_regional' | 'admin_local' | 'personal_inmunizador'
 
 // Matriz oficial ROLE_PERMISSION según docs/permissions.md
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -117,5 +114,4 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     PERMISSIONS.CERTIFICATES_VERIFY,
     PERMISSIONS.REPORTS_LOCAL,
   ],
-};
-
+}

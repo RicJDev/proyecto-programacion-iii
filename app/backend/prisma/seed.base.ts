@@ -1,23 +1,52 @@
 import type { PrismaClient } from '../src/generated/prisma/client'
 
 export const BASE_VACCINES = [
-  { id: 1, name: 'BCG (Bacilo Calmette-Guérin)', type: 'Bacteriana viva atenuada' },
+  {
+    id: 1,
+    name: 'BCG (Bacilo Calmette-Guérin)',
+    type: 'Bacteriana viva atenuada',
+  },
   { id: 2, name: 'Hepatitis B Pediátrica', type: 'Recombinante vírica' },
-  { id: 3, name: 'Pentavalente (DPT + HB + Hib)', type: 'Combinada bacteriana/vírica' },
-  { id: 4, name: 'Polio Oral / Inactivada (OPV/IPV)', type: 'Vírica atenuada / inactivada' },
-  { id: 5, name: 'Fiebre Amarilla (Antiamarílica)', type: 'Vírica viva atenuada' },
-  { id: 6, name: 'SRP (Trivalente Viral: Sarampión, Rubéola, Parotiditis)', type: 'Vírica viva atenuada' },
-  { id: 7, name: 'Toxoide Tetánico Diftérico (Td)', type: 'Toxoide bacteriano' },
+  {
+    id: 3,
+    name: 'Pentavalente (DPT + HB + Hib)',
+    type: 'Combinada bacteriana/vírica',
+  },
+  {
+    id: 4,
+    name: 'Polio Oral / Inactivada (OPV/IPV)',
+    type: 'Vírica atenuada / inactivada',
+  },
+  {
+    id: 5,
+    name: 'Fiebre Amarilla (Antiamarílica)',
+    type: 'Vírica viva atenuada',
+  },
+  {
+    id: 6,
+    name: 'SRP (Trivalente Viral: Sarampión, Rubéola, Parotiditis)',
+    type: 'Vírica viva atenuada',
+  },
+  {
+    id: 7,
+    name: 'Toxoide Tetánico Diftérico (Td)',
+    type: 'Toxoide bacteriano',
+  },
   { id: 8, name: 'Rotavirus', type: 'Vírica viva atenuada' },
   { id: 9, name: 'Neumococo Conjugada (PCV13)', type: 'Bacteriana conjugada' },
   { id: 10, name: 'Influenza Estacional', type: 'Vírica inactivada' },
-  { id: 11, name: 'COVID-19 (Sputnik V / Sinopharm)', type: 'Vector viral / Inactivada' },
+  {
+    id: 11,
+    name: 'COVID-19 (Sputnik V / Sinopharm)',
+    type: 'Vector viral / Inactivada',
+  },
 ] as const
 
 export const BASE_PERMISSIONS = [
   {
     name: 'users:create',
-    description: 'Crear y registrar nuevas cuentas de usuario administrativas en el sistema',
+    description:
+      'Crear y registrar nuevas cuentas de usuario administrativas en el sistema',
   },
   {
     name: 'users:read',
@@ -25,7 +54,8 @@ export const BASE_PERMISSIONS = [
   },
   {
     name: 'users:update',
-    description: 'Actualizar datos, credenciales y perfiles de usuarios administrativos',
+    description:
+      'Actualizar datos, credenciales y perfiles de usuarios administrativos',
   },
   {
     name: 'users:suspend',
@@ -37,15 +67,18 @@ export const BASE_PERMISSIONS = [
   },
   {
     name: 'centers:create',
-    description: 'Registrar y habilitar un nuevo centro de salud asociado a su parroquia, municipio y estado',
+    description:
+      'Registrar y habilitar un nuevo centro de salud asociado a su parroquia, municipio y estado',
   },
   {
     name: 'centers:read',
-    description: 'Consultar el directorio, ubicación y detalles de centros de salud',
+    description:
+      'Consultar el directorio, ubicación y detalles de centros de salud',
   },
   {
     name: 'centers:update',
-    description: 'Modificar datos, estatus operativo e información de centros de salud',
+    description:
+      'Modificar datos, estatus operativo e información de centros de salud',
   },
   {
     name: 'recipients:create',
@@ -53,15 +86,18 @@ export const BASE_PERMISSIONS = [
   },
   {
     name: 'recipients:read',
-    description: 'Buscar y consultar expedientes de pacientes por cédula de identidad o nombre',
+    description:
+      'Buscar y consultar expedientes de pacientes por cédula de identidad o nombre',
   },
   {
     name: 'recipients:update',
-    description: 'Actualizar información demográfica, peso o datos clínicos base de los pacientes',
+    description:
+      'Actualizar información demográfica, peso o datos clínicos base de los pacientes',
   },
   {
     name: 'representations:manage',
-    description: 'Crear y gestionar vínculos de representación legal para menores o dependientes',
+    description:
+      'Crear y gestionar vínculos de representación legal para menores o dependientes',
   },
   {
     name: 'vaccines:manage',
@@ -69,23 +105,28 @@ export const BASE_PERMISSIONS = [
   },
   {
     name: 'schemes:manage',
-    description: 'Definir y publicar esquemas de vacunación por rango de edad y vacunas asociadas',
+    description:
+      'Definir y publicar esquemas de vacunación por rango de edad y vacunas asociadas',
   },
   {
     name: 'shipments:manage',
-    description: 'Registrar órdenes de envío, remitentes y detalles de lotes despachados a los centros',
+    description:
+      'Registrar órdenes de envío, remitentes y detalles de lotes despachados a los centros',
   },
   {
     name: 'inventory:read',
-    description: 'Consultar existencias de stock, lotes y fechas de expiración disponibles en el centro',
+    description:
+      'Consultar existencias de stock, lotes y fechas de expiración disponibles en el centro',
   },
   {
     name: 'inventory:manage',
-    description: 'Recepcionar lotes, actualizar existencias y controlar el inventario local del centro',
+    description:
+      'Recepcionar lotes, actualizar existencias y controlar el inventario local del centro',
   },
   {
     name: 'immunizations:create',
-    description: 'Registrar la aplicación de una dosis vinculando paciente, tarjeta, lote, fecha/hora y centro',
+    description:
+      'Registrar la aplicación de una dosis vinculando paciente, tarjeta, lote, fecha/hora y centro',
   },
   {
     name: 'immunizations:read',
@@ -93,35 +134,43 @@ export const BASE_PERMISSIONS = [
   },
   {
     name: 'exams:create',
-    description: 'Configurar exámenes médicos, parámetros (mínimo/máximo) y registrar resultados de aptitud',
+    description:
+      'Configurar exámenes médicos, parámetros (mínimo/máximo) y registrar resultados de aptitud',
   },
   {
     name: 'exams:read',
-    description: 'Consultar el historial de evaluaciones y resultados de exámenes médicos de un paciente',
+    description:
+      'Consultar el historial de evaluaciones y resultados de exámenes médicos de un paciente',
   },
   {
     name: 'cards:issue',
-    description: 'Generar, actualizar e imprimir/reenviar la tarjeta digital de vacunación con código QR único',
+    description:
+      'Generar, actualizar e imprimir/reenviar la tarjeta digital de vacunación con código QR único',
   },
   {
     name: 'certificates:issue',
-    description: 'Emitir y firmar electrónicamente el Certificado Oficial de Salud del paciente',
+    description:
+      'Emitir y firmar electrónicamente el Certificado Oficial de Salud del paciente',
   },
   {
     name: 'certificates:verify',
-    description: 'Validar públicamente la autenticidad de tarjetas y certificados mediante su código único/QR',
+    description:
+      'Validar públicamente la autenticidad de tarjetas y certificados mediante su código único/QR',
   },
   {
     name: 'reports:national',
-    description: 'Acceder al dashboard centralizado de métricas epidemiológicas y comparativas nacionales',
+    description:
+      'Acceder al dashboard centralizado de métricas epidemiológicas y comparativas nacionales',
   },
   {
     name: 'reports:regional',
-    description: 'Visualizar mapas interactivos y estadísticas de cobertura a nivel estatal/regional',
+    description:
+      'Visualizar mapas interactivos y estadísticas de cobertura a nivel estatal/regional',
   },
   {
     name: 'reports:local',
-    description: 'Generar reportes operativos de dosis aplicadas y movimientos de inventario por centro',
+    description:
+      'Generar reportes operativos de dosis aplicadas y movimientos de inventario por centro',
   },
 ] as const
 
@@ -129,7 +178,8 @@ export const BASE_ROLES = [
   {
     id: 1,
     name: 'admin_maestro',
-    description: 'Administrador Maestro (Ministerio del Poder Popular para la Salud)',
+    description:
+      'Administrador Maestro (Ministerio del Poder Popular para la Salud)',
     permissions: [
       'users:create',
       'users:read',
@@ -157,7 +207,8 @@ export const BASE_ROLES = [
   {
     id: 2,
     name: 'admin_regional',
-    description: 'Administrador Regional (Direcciones Regionales de Salud / SACS)',
+    description:
+      'Administrador Regional (Direcciones Regionales de Salud / SACS)',
     permissions: [
       'users:create',
       'users:read',
@@ -181,7 +232,8 @@ export const BASE_ROLES = [
   {
     id: 3,
     name: 'admin_local',
-    description: 'Administrador Local (Centro de Salud / Institución sanitaria)',
+    description:
+      'Administrador Local (Centro de Salud / Institución sanitaria)',
     permissions: [
       'users:read',
       'users:update',

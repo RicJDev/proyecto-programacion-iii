@@ -63,15 +63,15 @@ Para entrar a phpMyAdmin usa el usuario y la contraseña de la base de datos (po
 
 Para conectarte a la base de datos desde tu equipo usa las credenciales definidas en `.env`:
 
-| Variable            | Valor por defecto |
-| ------------------- | ----------------- |
-| Host                | `127.0.0.1`       |
-| Puerto              | `3306`            |
-| Base de datos       | `vacunas`         |
-| Usuario             | `vacunas`         |
-| Contraseña          | `vacunas`         |
-| Usuario root        | `root`            |
-| Contraseña root     | `root`            |
+| Variable        | Valor por defecto |
+| --------------- | ----------------- |
+| Host            | `127.0.0.1`       |
+| Puerto          | `3306`            |
+| Base de datos   | `vacunas`         |
+| Usuario         | `vacunas`         |
+| Contraseña      | `vacunas`         |
+| Usuario root    | `root`            |
+| Contraseña root | `root`            |
 
 Para detener los servicios:
 

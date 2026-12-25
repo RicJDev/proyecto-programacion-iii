@@ -140,11 +140,36 @@ export async function seedDev(prisma: PrismaClient) {
 
   // 4. Lotes de vacunas
   const batches = [
-    { id: 1, idVaccine: 1, lotNumber: 'LOT-BCG-2026-01', expirationDate: new Date('2027-12-31') },
-    { id: 2, idVaccine: 2, lotNumber: 'LOT-HEPB-2026-02', expirationDate: new Date('2027-11-30') },
-    { id: 3, idVaccine: 3, lotNumber: 'LOT-PENTA-2026-03', expirationDate: new Date('2027-10-15') },
-    { id: 4, idVaccine: 5, lotNumber: 'LOT-FA-2026-04', expirationDate: new Date('2028-03-20') },
-    { id: 5, idVaccine: 7, lotNumber: 'LOT-TD-2026-05', expirationDate: new Date('2028-06-30') },
+    {
+      id: 1,
+      idVaccine: 1,
+      lotNumber: 'LOT-BCG-2026-01',
+      expirationDate: new Date('2027-12-31'),
+    },
+    {
+      id: 2,
+      idVaccine: 2,
+      lotNumber: 'LOT-HEPB-2026-02',
+      expirationDate: new Date('2027-11-30'),
+    },
+    {
+      id: 3,
+      idVaccine: 3,
+      lotNumber: 'LOT-PENTA-2026-03',
+      expirationDate: new Date('2027-10-15'),
+    },
+    {
+      id: 4,
+      idVaccine: 5,
+      lotNumber: 'LOT-FA-2026-04',
+      expirationDate: new Date('2028-03-20'),
+    },
+    {
+      id: 5,
+      idVaccine: 7,
+      lotNumber: 'LOT-TD-2026-05',
+      expirationDate: new Date('2028-06-30'),
+    },
   ] as const
 
   for (const batch of batches) {
@@ -256,8 +281,16 @@ export async function seedDev(prisma: PrismaClient) {
 
   // 7. Representaciones legales
   const representations = [
-    { idRepresentative: carlos.id, idRepresented: lucia.id, relationType: 'padre' },
-    { idRepresentative: maria.id, idRepresented: lucia.id, relationType: 'madre' },
+    {
+      idRepresentative: carlos.id,
+      idRepresented: lucia.id,
+      relationType: 'padre',
+    },
+    {
+      idRepresentative: maria.id,
+      idRepresented: lucia.id,
+      relationType: 'madre',
+    },
   ] as const
 
   for (const rep of representations) {
@@ -356,14 +389,28 @@ export async function seedDev(prisma: PrismaClient) {
   // 10. Exámenes médicos y parámetros
   const examHemograma = await prisma.medicalExam.upsert({
     where: { id: 1 },
-    update: { name: 'Hemograma completo', description: 'Evaluación hematológica básica' },
-    create: { id: 1, name: 'Hemograma completo', description: 'Evaluación hematológica básica' },
+    update: {
+      name: 'Hemograma completo',
+      description: 'Evaluación hematológica básica',
+    },
+    create: {
+      id: 1,
+      name: 'Hemograma completo',
+      description: 'Evaluación hematológica básica',
+    },
   })
 
   const examGlucosa = await prisma.medicalExam.upsert({
     where: { id: 2 },
-    update: { name: 'Glucosa en ayunas', description: 'Nivel de glucemia basal' },
-    create: { id: 2, name: 'Glucosa en ayunas', description: 'Nivel de glucemia basal' },
+    update: {
+      name: 'Glucosa en ayunas',
+      description: 'Nivel de glucemia basal',
+    },
+    create: {
+      id: 2,
+      name: 'Glucosa en ayunas',
+      description: 'Nivel de glucemia basal',
+    },
   })
 
   const paramHemoglobina = await prisma.medicalExamParameter.upsert({

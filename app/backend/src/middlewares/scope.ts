@@ -1,3 +1,4 @@
+import { failed } from '@utils/response'
 import type { NextFunction, Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '../config/client'
@@ -217,10 +218,14 @@ export function scope(options: ScopeOptions = {}) {
       const userId = req.user?.sub
 
       if (!userId) {
-        res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-          success: false,
-          message: 'Usuario no autenticado para evaluar el alcance geográfico',
-        })
+        res
+          .status(constants.HTTP_STATUS_UNAUTHORIZED)
+          .json(
+            failed(
+              constants.HTTP_STATUS_UNAUTHORIZED,
+              'Usuario no autenticado para evaluar el alcance geográfico',
+            ),
+          )
         return
       }
 
@@ -238,10 +243,14 @@ export function scope(options: ScopeOptions = {}) {
       })
 
       if (!dbUser) {
-        res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-          success: false,
-          message: 'Usuario no encontrado en el sistema',
-        })
+        res
+          .status(constants.HTTP_STATUS_UNAUTHORIZED)
+          .json(
+            failed(
+              constants.HTTP_STATUS_UNAUTHORIZED,
+              'Usuario no encontrado en el sistema',
+            ),
+          )
         return
       }
 
@@ -255,17 +264,23 @@ export function scope(options: ScopeOptions = {}) {
       )
 
       // 1. Validar permisos RBAC requeridos (si se especificaron)
-      if (options.requiredPermissions && options.requiredPermissions.length > 0) {
+      if (
+        options.requiredPermissions &&
+        options.requiredPermissions.length > 0
+      ) {
         const missingPermissions = options.requiredPermissions.filter(
           (perm) => !permissionNames.includes(perm),
         )
 
         if (missingPermissions.length > 0) {
-          res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-            success: false,
-            message: 'No posee los permisos requeridos para esta operación',
-            missingPermissions,
-          })
+          res
+            .status(constants.HTTP_STATUS_FORBIDDEN)
+            .json(
+              failed(
+                constants.HTTP_STATUS_FORBIDDEN,
+                'No posee los permisos requeridos para esta operación',
+              ),
+            )
           return
         }
       }
@@ -309,11 +324,14 @@ export function scope(options: ScopeOptions = {}) {
         targetStateId !== undefined &&
         !(await isStateInScope(targetStateId, geoScope))
       ) {
-        res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-          success: false,
-          message:
-            'Acceso denegado: el estado solicitado está fuera de su alcance geográfico',
-        })
+        res
+          .status(constants.HTTP_STATUS_FORBIDDEN)
+          .json(
+            failed(
+              constants.HTTP_STATUS_FORBIDDEN,
+              'Acceso denegado: el estado solicitado está fuera de su alcance geográfico',
+            ),
+          )
         return
       }
 
@@ -321,11 +339,14 @@ export function scope(options: ScopeOptions = {}) {
         targetMunicipalityId !== undefined &&
         !(await isMunicipalityInScope(targetMunicipalityId, geoScope))
       ) {
-        res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-          success: false,
-          message:
-            'Acceso denegado: el municipio solicitado está fuera de su alcance geográfico',
-        })
+        res
+          .status(constants.HTTP_STATUS_FORBIDDEN)
+          .json(
+            failed(
+              constants.HTTP_STATUS_FORBIDDEN,
+              'Acceso denegado: el municipio solicitado está fuera de su alcance geográfico',
+            ),
+          )
         return
       }
 
@@ -333,11 +354,14 @@ export function scope(options: ScopeOptions = {}) {
         targetParishId !== undefined &&
         !(await isParishInScope(targetParishId, geoScope))
       ) {
-        res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-          success: false,
-          message:
-            'Acceso denegado: la parroquia solicitada está fuera de su alcance geográfico',
-        })
+        res
+          .status(constants.HTTP_STATUS_FORBIDDEN)
+          .json(
+            failed(
+              constants.HTTP_STATUS_FORBIDDEN,
+              'Acceso denegado: la parroquia solicitada está fuera de su alcance geográfico',
+            ),
+          )
         return
       }
 
@@ -345,11 +369,14 @@ export function scope(options: ScopeOptions = {}) {
         targetHealthCenterId !== undefined &&
         !(await isHealthCenterInScope(targetHealthCenterId, geoScope))
       ) {
-        res.status(constants.HTTP_STATUS_FORBIDDEN).json({
-          success: false,
-          message:
-            'Acceso denegado: el centro de salud solicitado está fuera de su alcance geográfico',
-        })
+        res
+          .status(constants.HTTP_STATUS_FORBIDDEN)
+          .json(
+            failed(
+              constants.HTTP_STATUS_FORBIDDEN,
+              'Acceso denegado: el centro de salud solicitado está fuera de su alcance geográfico',
+            ),
+          )
         return
       }
 

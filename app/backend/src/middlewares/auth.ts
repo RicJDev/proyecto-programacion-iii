@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { constants } from 'node:http2'
 import jwt from 'jsonwebtoken'
 import { JWT_SECRET } from '@config'
+import { failed } from '@utils/response'
 
 export interface AuthPayload {
   sub: number
@@ -25,9 +26,14 @@ export function authenticate(
   const header = req.headers.authorization
 
   if (!header?.startsWith('Bearer ')) {
-    res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-      error: 'Token de autenticación requerido',
-    })
+    res
+      .status(constants.HTTP_STATUS_UNAUTHORIZED)
+      .json(
+        failed(
+          constants.HTTP_STATUS_UNAUTHORIZED,
+          'Token de autenticación requerido',
+        ),
+      )
     return
   }
 
@@ -38,8 +44,10 @@ export function authenticate(
     req.user = payload
     next()
   } catch {
-    res.status(constants.HTTP_STATUS_UNAUTHORIZED).json({
-      error: 'Token inválido o expirado',
-    })
+    res
+      .status(constants.HTTP_STATUS_UNAUTHORIZED)
+      .json(
+        failed(constants.HTTP_STATUS_UNAUTHORIZED, 'Token inválido o expirado'),
+      )
   }
 }

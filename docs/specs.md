@@ -78,7 +78,7 @@ config:
 ---
 flowchart TD
     Ciudadano["Ciudadano"]
-    
+
     %% subgraph Admins["Administradores"]
         AdminMaestro["Administrador Maestro (Ministerio)"]
         AdminRegional["Administradores Regionales"]
@@ -380,18 +380,18 @@ graph TD
     B -- No --> C[Administrador Local realiza Alta de Paciente]
     C --> D[Verificación de Esquema de Vacunación según Edad/Historial]
     B -- Sí --> D
-    
+
     D --> E[Evaluación de Aptitud y Exámenes Médicos previos si aplica]
     E --> F[Selección de Vacuna y Lote disponible en Inventario Local]
-    
+
     F --> G[Aplicación de la Dosis]
     G --> H[Registro de Inmunización vinculado a Centro y Lote]
     H --> I[Descuento automático de stock en Inventario del Centro]
-    
+
     I --> J{¿Completa esquema requerido?}
     J -- Sí --> K[Generación de Tarjeta de Vacunación y Código QR Único]
     J -- No --> L[Actualización parcial del historial en Tarjeta Digital]
-    
+
     K --> M[Emisión de Certificado Oficial]
     L --> M
     M --> N[Envío automático de confirmación/copia digital al correo del ciudadano]
