@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,17 +12,19 @@ export async function updateMedicalExamResult(
 ): Promise<void> {
   const id = parseId(req.params.resultId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid result id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid result id'))
     return
   }
 
   const parsed = updateMedicalExamResultSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -30,9 +33,14 @@ export async function updateMedicalExamResult(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam result not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(
+        failed(
+          constants.HTTP_STATUS_NOT_FOUND,
+          'Medical exam result not found',
+        ),
+      )
     return
   }
 
@@ -42,9 +50,14 @@ export async function updateMedicalExamResult(
       select: { id: true },
     })
     if (!parameter) {
-      res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-        error: 'Medical exam parameter not found',
-      })
+      res
+        .status(constants.HTTP_STATUS_NOT_FOUND)
+        .json(
+          failed(
+            constants.HTTP_STATUS_NOT_FOUND,
+            'Medical exam parameter not found',
+          ),
+        )
       return
     }
   }
@@ -61,5 +74,12 @@ export async function updateMedicalExamResult(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatResult(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(
+      ok(
+        'Resultado de examen médico actualizado correctamente',
+        formatResult(updated),
+      ),
+    )
 }

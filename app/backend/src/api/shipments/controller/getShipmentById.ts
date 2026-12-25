@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -10,19 +11,21 @@ export async function getShipmentById(
 ): Promise<void> {
   const id = parseId(req.params.shipmentId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid shipment id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid shipment id'))
     return
   }
 
   const shipment = await prisma.shipment.findUnique({ where: { id }, include })
   if (!shipment) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Shipment not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Shipment not found'))
     return
   }
 
-  res.status(constants.HTTP_STATUS_OK).json(formatShipment(shipment))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Envío obtenido correctamente', formatShipment(shipment)))
 }

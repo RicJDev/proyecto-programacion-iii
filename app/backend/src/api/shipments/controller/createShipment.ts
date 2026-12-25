@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -12,26 +13,35 @@ export async function createShipment(
 ): Promise<void> {
   const parsed = createShipmentSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
   const status = normalizeShipmentStatus(parsed.data.status ?? 'pending')
   if (!status) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Estatus de envío inválido',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'Estatus de envío inválido'),
+      )
     return
   }
 
   const { healthCenterId, orderCode, senderName, date, items } = parsed.data
   const batchIds = items.map((item) => item.batchId)
   if (new Set(batchIds).size !== batchIds.length) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'No se permiten lotes duplicados en un mismo envío',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(
+          constants.HTTP_STATUS_BAD_REQUEST,
+          'No se permiten lotes duplicados en un mismo envío',
+        ),
+      )
     return
   }
 
@@ -48,11 +58,13 @@ export async function createShipment(
   if (!center) {
     res
       .status(constants.HTTP_STATUS_NOT_FOUND)
-      .json({ error: 'Health center not found' })
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Health center not found'))
     return
   }
   if (batches.length !== batchIds.length) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Batch not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Batch not found'))
     return
   }
 
@@ -84,10 +96,12 @@ export async function createShipment(
       return shipment
     })
 
-    res.status(constants.HTTP_STATUS_CREATED).json(formatShipment(created))
+    res
+      .status(constants.HTTP_STATUS_CREATED)
+      .json(ok('Envío creado correctamente', formatShipment(created)))
   } catch (err) {
     if (err instanceof StockError) {
-      res.status(err.statusCode).json({ error: err.message })
+      res.status(err.statusCode).json(failed(err.statusCode, err.message))
       return
     }
     throw err

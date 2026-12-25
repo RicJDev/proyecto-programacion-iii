@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,9 +12,11 @@ export async function createMedicalExam(
 ): Promise<void> {
   const parsed = createMedicalExamSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -22,12 +25,12 @@ export async function createMedicalExam(
     data: {
       name,
       description: description ?? null,
-      ...(parameters?.length
-        ? { parameters: { create: parameters } }
-        : {}),
+      ...(parameters?.length ? { parameters: { create: parameters } } : {}),
     },
     include,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatExam(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(ok('Examen médico creado correctamente', formatExam(created)))
 }

@@ -13,8 +13,20 @@ router.use(authenticate)
 
 router.get('/', hasPermission(ADMIN_ROLE, 'inventory:read'), getBatches)
 router.post('/', hasPermission(ADMIN_ROLE, 'inventory:manage'), createBatch)
-router.get('/:batchId', hasPermission(ADMIN_ROLE, 'inventory:read'), getBatchById)
-router.put('/:batchId', hasPermission(ADMIN_ROLE, 'inventory:manage'), updateBatch)
-router.delete('/:batchId', hasPermission(ADMIN_ROLE, 'inventory:manage'), deleteBatch)
+router.get(
+  '/:batchId',
+  hasPermission(ADMIN_ROLE, 'inventory:read'),
+  getBatchById,
+)
+router.put(
+  '/:batchId',
+  hasPermission(ADMIN_ROLE, 'inventory:manage'),
+  updateBatch,
+)
+router.delete(
+  '/:batchId',
+  hasPermission(ADMIN_ROLE, 'inventory:manage'),
+  deleteBatch,
+)
 
 export default router

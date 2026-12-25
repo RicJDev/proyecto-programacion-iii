@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -8,9 +9,11 @@ import { formatPerson } from './helpers'
 export async function createPerson(req: Request, res: Response): Promise<void> {
   const parsed = createPersonSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -31,9 +34,14 @@ export async function createPerson(req: Request, res: Response): Promise<void> {
       select: { id: true },
     })
     if (existing) {
-      res.status(constants.HTTP_STATUS_CONFLICT).json({
-        error: 'Identification number already in use',
-      })
+      res
+        .status(constants.HTTP_STATUS_CONFLICT)
+        .json(
+          failed(
+            constants.HTTP_STATUS_CONFLICT,
+            'Identification number already in use',
+          ),
+        )
       return
     }
   }
@@ -51,5 +59,7 @@ export async function createPerson(req: Request, res: Response): Promise<void> {
     },
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatPerson(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(ok('Persona creada correctamente', formatPerson(created)))
 }

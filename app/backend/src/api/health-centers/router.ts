@@ -12,9 +12,25 @@ const router = Router()
 router.use(authenticate)
 
 router.get('/', hasPermission(ADMIN_ROLE, 'centers:read'), getHealthCenters)
-router.post('/', hasPermission(ADMIN_ROLE, 'centers:create'), createHealthCenter)
-router.get('/:healthCenterId', hasPermission(ADMIN_ROLE, 'centers:read'), getHealthCenterById)
-router.put('/:healthCenterId', hasPermission(ADMIN_ROLE, 'centers:update'), updateHealthCenter)
-router.delete('/:healthCenterId', hasPermission(ADMIN_ROLE, 'centers:delete'), deleteHealthCenter)
+router.post(
+  '/',
+  hasPermission(ADMIN_ROLE, 'centers:create'),
+  createHealthCenter,
+)
+router.get(
+  '/:healthCenterId',
+  hasPermission(ADMIN_ROLE, 'centers:read'),
+  getHealthCenterById,
+)
+router.put(
+  '/:healthCenterId',
+  hasPermission(ADMIN_ROLE, 'centers:update'),
+  updateHealthCenter,
+)
+router.delete(
+  '/:healthCenterId',
+  hasPermission(ADMIN_ROLE, 'centers:delete'),
+  deleteHealthCenter,
+)
 
 export default router

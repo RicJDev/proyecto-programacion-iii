@@ -1,11 +1,26 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
 import { normalizeShipmentStatus } from '../schema'
-import { parseId } from '@utils'
+import { buildPaginationMeta, parseId, parsePagination } from '@utils'
 import { formatShipment, include } from './helpers'
 
 export async function getShipments(req: Request, res: Response): Promise<void> {
+  const pagination = parsePagination(req.query)
+  if (!pagination) {
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(
+          constants.HTTP_STATUS_BAD_REQUEST,
+          'Parámetros de paginación inválidos',
+        ),
+      )
+    return
+  }
+  const { page, size } = pagination
+
   const healthCenterId = parseId(
     typeof req.query.healthCenterId === 'string'
       ? req.query.healthCenterId
@@ -15,20 +30,37 @@ export async function getShipments(req: Request, res: Response): Promise<void> {
     typeof req.query.status === 'string' ? req.query.status : undefined
   const status = statusRaw ? normalizeShipmentStatus(statusRaw) : null
   if (statusRaw && !status) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Estatus de envío inválido',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'Estatus de envío inválido'),
+      )
     return
   }
 
-  const shipments = await prisma.shipment.findMany({
-    where: {
-      ...(healthCenterId ? { idCenter: healthCenterId } : {}),
-      ...(status ? { status } : {}),
-    },
-    include,
-    orderBy: { date: 'desc' },
-  })
+  const where = {
+    ...(healthCenterId ? { idCenter: healthCenterId } : {}),
+    ...(status ? { status } : {}),
+  }
 
-  res.status(constants.HTTP_STATUS_OK).json(shipments.map(formatShipment))
+  const [totalItems, shipments] = await prisma.$transaction([
+    prisma.shipment.count({ where }),
+    prisma.shipment.findMany({
+      where,
+      include,
+      orderBy: { date: 'desc' },
+      skip: (page - 1) * size,
+      take: size,
+    }),
+  ])
+
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(
+      ok(
+        'Envíos obtenidos correctamente',
+        shipments.map(formatShipment),
+        buildPaginationMeta(page, size, totalItems),
+      ),
+    )
 }

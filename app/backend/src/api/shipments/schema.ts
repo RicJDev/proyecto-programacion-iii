@@ -36,10 +36,7 @@ export function normalizeShipmentStatus(
 
 const shipmentItemSchema = z.object({
   batchId: z.coerce.number().int().positive('batchId inválido'),
-  quantity: z.coerce
-    .number()
-    .int()
-    .positive('La cantidad debe ser mayor a 0'),
+  quantity: z.coerce.number().int().positive('La cantidad debe ser mayor a 0'),
 })
 
 export const createShipmentSchema = z.object({
@@ -54,7 +51,11 @@ export const createShipmentSchema = z.object({
 })
 
 export const updateShipmentSchema = z.object({
-  orderCode: z.string().trim().min(1, 'El código de orden es inválido').optional(),
+  orderCode: z
+    .string()
+    .trim()
+    .min(1, 'El código de orden es inválido')
+    .optional(),
   senderName: z
     .string()
     .trim()

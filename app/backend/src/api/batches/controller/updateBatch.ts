@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -8,15 +9,19 @@ import { formatBatch, include } from './helpers'
 export async function updateBatch(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.batchId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({ error: 'Invalid batch id' })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid batch id'))
     return
   }
 
   const parsed = updateBatchSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -25,7 +30,9 @@ export async function updateBatch(req: Request, res: Response): Promise<void> {
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Batch not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Batch not found'))
     return
   }
 
@@ -35,7 +42,9 @@ export async function updateBatch(req: Request, res: Response): Promise<void> {
     select: { id: true },
   })
   if (!vaccine) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Vaccine not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Vaccine not found'))
     return
   }
 
@@ -45,5 +54,7 @@ export async function updateBatch(req: Request, res: Response): Promise<void> {
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatBatch(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Lote actualizado correctamente', formatBatch(updated)))
 }

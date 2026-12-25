@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -6,9 +7,9 @@ import { getDate, getStr } from './helpers'
 export async function getCoverage(req: Request, res: Response): Promise<void> {
   const vaccine = getStr(req.query.vaccine).trim()
   if (!vaccine) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'vaccine is required',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'vaccine is required'))
     return
   }
 
@@ -28,7 +29,9 @@ export async function getCoverage(req: Request, res: Response): Promise<void> {
     where: {
       batch: { vaccine: { name: { equals: vaccine } } },
       ...(Object.keys(dateFilter).length ? { dateTime: dateFilter } : {}),
-      ...(healthCenterIdRaw ? { idHealthCenter: Number(healthCenterIdRaw) || -1 } : {}),
+      ...(healthCenterIdRaw
+        ? { idHealthCenter: Number(healthCenterIdRaw) || -1 }
+        : {}),
       ...(state || municipality || parish
         ? {
             healthCenter: {
@@ -45,7 +48,9 @@ export async function getCoverage(req: Request, res: Response): Promise<void> {
     },
     include: {
       healthCenter: {
-        include: { parish: { include: { municipality: { include: { state: true } } } } },
+        include: {
+          parish: { include: { municipality: { include: { state: true } } } },
+        },
       },
     },
   })
@@ -78,9 +83,11 @@ export async function getCoverage(req: Request, res: Response): Promise<void> {
     coverage: 0,
   }))
 
-  res.status(constants.HTTP_STATUS_OK).json({
-    vaccine,
-    groupBy,
-    data,
-  })
+  res.status(constants.HTTP_STATUS_OK).json(
+    ok('Cobertura de vacunación obtenida correctamente', {
+      vaccine,
+      groupBy,
+      data,
+    }),
+  )
 }

@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,9 +12,11 @@ export async function createMedicalExamResult(
 ): Promise<void> {
   const parsed = createMedicalExamResultSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -26,13 +29,20 @@ export async function createMedicalExamResult(
     }),
   ])
   if (!person) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Person not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Person not found'))
     return
   }
   if (!parameter) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam parameter not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(
+        failed(
+          constants.HTTP_STATUS_NOT_FOUND,
+          'Medical exam parameter not found',
+        ),
+      )
     return
   }
 
@@ -46,5 +56,12 @@ export async function createMedicalExamResult(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatResult(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(
+      ok(
+        'Resultado de examen médico creado correctamente',
+        formatResult(created),
+      ),
+    )
 }

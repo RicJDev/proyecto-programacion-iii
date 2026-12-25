@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -10,17 +11,19 @@ export async function createMedicalExamParameter(
 ): Promise<void> {
   const examId = parseId(req.params.examId)
   if (examId === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid exam id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid exam id'))
     return
   }
 
   const parsed = createMedicalExamParameterSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -29,9 +32,9 @@ export async function createMedicalExamParameter(
     select: { id: true },
   })
   if (!exam) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Medical exam not found'))
     return
   }
 
@@ -43,9 +46,11 @@ export async function createMedicalExamParameter(
     },
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json({
-    id: created.id,
-    min: Number(created.min),
-    max: Number(created.max),
-  })
+  res.status(constants.HTTP_STATUS_CREATED).json(
+    ok('Parámetro de examen médico creado correctamente', {
+      id: created.id,
+      min: Number(created.min),
+      max: Number(created.max),
+    }),
+  )
 }

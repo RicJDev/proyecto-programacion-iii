@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,9 +12,11 @@ export async function createInventory(
 ): Promise<void> {
   const parsed = createInventorySchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -28,16 +31,23 @@ export async function createInventory(
   if (!center) {
     res
       .status(constants.HTTP_STATUS_NOT_FOUND)
-      .json({ error: 'Health center not found' })
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Health center not found'))
     return
   }
   if (!batch) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Batch not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Batch not found'))
     return
   }
 
   const created = await prisma.inventory.upsert({
-    where: { idHealthCenter_idBatch: { idHealthCenter: healthCenterId, idBatch: batchId } },
+    where: {
+      idHealthCenter_idBatch: {
+        idHealthCenter: healthCenterId,
+        idBatch: batchId,
+      },
+    },
     update: { quantityAvailable },
     create: {
       idHealthCenter: healthCenterId,
@@ -47,5 +57,9 @@ export async function createInventory(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatInventory(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(
+      ok('Lote agregado al inventario correctamente', formatInventory(created)),
+    )
 }

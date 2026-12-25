@@ -16,11 +16,7 @@ router.get(
   hasPermission(ADMIN_ROLE, 'inventory:read', 'shipments:manage'),
   getShipments,
 )
-router.post(
-  '/',
-  hasPermission(ADMIN_ROLE, 'shipments:manage'),
-  createShipment,
-)
+router.post('/', hasPermission(ADMIN_ROLE, 'shipments:manage'), createShipment)
 router.get(
   '/:shipmentId',
   hasPermission(ADMIN_ROLE, 'inventory:read', 'shipments:manage'),

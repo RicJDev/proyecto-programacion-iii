@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -9,9 +10,9 @@ export async function deleteInventory(
 ): Promise<void> {
   const id = parseId(req.params.inventoryId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid inventory id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid inventory id'))
     return
   }
 
@@ -20,12 +21,14 @@ export async function deleteInventory(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Inventory not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Inventory not found'))
     return
   }
 
   await prisma.inventory.delete({ where: { id } })
-  res.status(constants.HTTP_STATUS_OK).json({ message: 'Inventory deleted' })
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Lote eliminado del inventario correctamente', null))
 }

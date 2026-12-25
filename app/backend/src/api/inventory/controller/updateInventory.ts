@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,17 +12,19 @@ export async function updateInventory(
 ): Promise<void> {
   const id = parseId(req.params.inventoryId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid inventory id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid inventory id'))
     return
   }
 
   const parsed = updateInventorySchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -30,9 +33,9 @@ export async function updateInventory(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Inventory not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Inventory not found'))
     return
   }
 
@@ -42,5 +45,12 @@ export async function updateInventory(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatInventory(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(
+      ok(
+        'Cantidad disponible actualizada correctamente',
+        formatInventory(updated),
+      ),
+    )
 }

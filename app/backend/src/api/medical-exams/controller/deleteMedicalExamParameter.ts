@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -10,9 +11,14 @@ export async function deleteMedicalExamParameter(
   const examId = parseId(req.params.examId)
   const parameterId = parseId(req.params.parameterId)
   if (examId === null || parameterId === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid exam or parameter id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(
+          constants.HTTP_STATUS_BAD_REQUEST,
+          'Invalid exam or parameter id',
+        ),
+      )
     return
   }
 
@@ -21,9 +27,14 @@ export async function deleteMedicalExamParameter(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam parameter not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(
+        failed(
+          constants.HTTP_STATUS_NOT_FOUND,
+          'Medical exam parameter not found',
+        ),
+      )
     return
   }
 
@@ -31,14 +42,19 @@ export async function deleteMedicalExamParameter(
     where: { idMedicalExamParameter: parameterId },
   })
   if (results > 0) {
-    res.status(constants.HTTP_STATUS_CONFLICT).json({
-      error: 'Medical exam parameter has registered results',
-    })
+    res
+      .status(constants.HTTP_STATUS_CONFLICT)
+      .json(
+        failed(
+          constants.HTTP_STATUS_CONFLICT,
+          'Medical exam parameter has registered results',
+        ),
+      )
     return
   }
 
   await prisma.medicalExamParameter.delete({ where: { id: parameterId } })
-  res.status(constants.HTTP_STATUS_OK).json({
-    message: 'Medical exam parameter deleted',
-  })
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Parámetro de examen médico eliminado correctamente', null))
 }

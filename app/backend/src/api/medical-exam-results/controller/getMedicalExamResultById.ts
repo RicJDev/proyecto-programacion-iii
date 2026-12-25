@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -10,9 +11,9 @@ export async function getMedicalExamResultById(
 ): Promise<void> {
   const id = parseId(req.params.resultId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid result id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid result id'))
     return
   }
 
@@ -21,11 +22,23 @@ export async function getMedicalExamResultById(
     include,
   })
   if (!result) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam result not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(
+        failed(
+          constants.HTTP_STATUS_NOT_FOUND,
+          'Medical exam result not found',
+        ),
+      )
     return
   }
 
-  res.status(constants.HTTP_STATUS_OK).json(formatResult(result))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(
+      ok(
+        'Resultado de examen médico obtenido correctamente',
+        formatResult(result),
+      ),
+    )
 }

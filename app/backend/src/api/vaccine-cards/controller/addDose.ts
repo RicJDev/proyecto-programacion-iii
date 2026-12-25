@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -16,9 +17,11 @@ export async function addDose(req: Request, res: Response): Promise<void> {
   const code = Array.isArray(raw) ? raw[0] : (raw ?? '')
   const parsed = addDoseSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -27,26 +30,42 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     include: cardInclude,
   })
   if (!card) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Vaccine card not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Vaccine card not found'))
     return
   }
 
   const healthCenterId = parseNumericId(parsed.data.healthCenterId)
   if (!healthCenterId) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({ error: 'healthCenterId inválido' })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'healthCenterId inválido'),
+      )
     return
   }
 
   const [center, vaccine] = await Promise.all([
-    prisma.healthCenter.findUnique({ where: { id: healthCenterId }, select: { id: true } }),
-    prisma.vaccine.findFirst({ where: { name: { equals: parsed.data.vaccine } }, select: { id: true, name: true } }),
+    prisma.healthCenter.findUnique({
+      where: { id: healthCenterId },
+      select: { id: true },
+    }),
+    prisma.vaccine.findFirst({
+      where: { name: { equals: parsed.data.vaccine } },
+      select: { id: true, name: true },
+    }),
   ])
   if (!center) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Health center not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Health center not found'))
     return
   }
   if (!vaccine) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({ error: 'Vaccine not found' })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Vaccine not found'))
     return
   }
 
@@ -55,7 +74,9 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     select: { id: true, lotNumber: true },
   })
   if (!batch) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({ error: 'Batch not found' })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Batch not found'))
     return
   }
 
@@ -73,7 +94,7 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     })
   } catch (err) {
     if (err instanceof StockError) {
-      res.status(err.statusCode).json({ error: err.message })
+      res.status(err.statusCode).json(failed(err.statusCode, err.message))
       return
     }
     throw err
@@ -84,8 +105,12 @@ export async function addDose(req: Request, res: Response): Promise<void> {
     include: cardInclude,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json({
-    code: updated.code,
-    doses: (updated.immunizations as unknown as ImmunizationWithBatch[]).map((im, idx) => ({ ...mapDose(im), doseNumber: idx + 1 })),
-  })
+  res.status(constants.HTTP_STATUS_CREATED).json(
+    ok('Dosis registrada correctamente', {
+      code: updated.code,
+      doses: (updated.immunizations as unknown as ImmunizationWithBatch[]).map(
+        (im, idx) => ({ ...mapDose(im), doseNumber: idx + 1 }),
+      ),
+    }),
+  )
 }

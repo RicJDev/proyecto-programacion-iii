@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -9,9 +10,11 @@ export async function deleteHealthCenter(
 ): Promise<void> {
   const id = parseId(req.params.healthCenterId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid health center id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid health center id'),
+      )
     return
   }
 
@@ -20,12 +23,14 @@ export async function deleteHealthCenter(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Health center not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Health center not found'))
     return
   }
 
   await prisma.healthCenter.delete({ where: { id } })
-  res.status(constants.HTTP_STATUS_OK).json({ message: 'Health center deleted' })
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Centro de salud eliminado correctamente', null))
 }

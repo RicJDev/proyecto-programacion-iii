@@ -16,9 +16,21 @@ router.use(authenticate)
 
 router.get('/', hasPermission(ADMIN_ROLE, 'exams:read'), getMedicalExams)
 router.post('/', hasPermission(ADMIN_ROLE, 'exams:create'), createMedicalExam)
-router.get('/:examId', hasPermission(ADMIN_ROLE, 'exams:read'), getMedicalExamById)
-router.put('/:examId', hasPermission(ADMIN_ROLE, 'exams:create'), updateMedicalExam)
-router.delete('/:examId', hasPermission(ADMIN_ROLE, 'exams:create'), deleteMedicalExam)
+router.get(
+  '/:examId',
+  hasPermission(ADMIN_ROLE, 'exams:read'),
+  getMedicalExamById,
+)
+router.put(
+  '/:examId',
+  hasPermission(ADMIN_ROLE, 'exams:create'),
+  updateMedicalExam,
+)
+router.delete(
+  '/:examId',
+  hasPermission(ADMIN_ROLE, 'exams:create'),
+  deleteMedicalExam,
+)
 router.post(
   '/:examId/parameters',
   hasPermission(ADMIN_ROLE, 'exams:create'),

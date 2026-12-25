@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -8,17 +9,19 @@ import { formatPerson } from './helpers'
 export async function updatePerson(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.personId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid person id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid person id'))
     return
   }
 
   const parsed = updatePersonSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -27,9 +30,9 @@ export async function updatePerson(req: Request, res: Response): Promise<void> {
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Person not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Person not found'))
     return
   }
 
@@ -50,9 +53,14 @@ export async function updatePerson(req: Request, res: Response): Promise<void> {
       select: { id: true },
     })
     if (owner && owner.id !== id) {
-      res.status(constants.HTTP_STATUS_CONFLICT).json({
-        error: 'Identification number already in use',
-      })
+      res
+        .status(constants.HTTP_STATUS_CONFLICT)
+        .json(
+          failed(
+            constants.HTTP_STATUS_CONFLICT,
+            'Identification number already in use',
+          ),
+        )
       return
     }
   }
@@ -71,5 +79,7 @@ export async function updatePerson(req: Request, res: Response): Promise<void> {
     },
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatPerson(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Persona actualizada correctamente', formatPerson(updated)))
 }

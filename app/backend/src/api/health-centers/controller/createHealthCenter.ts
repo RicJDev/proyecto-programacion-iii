@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,9 +12,11 @@ export async function createHealthCenter(
 ): Promise<void> {
   const parsed = createHealthCenterSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -23,9 +26,9 @@ export async function createHealthCenter(
     select: { id: true },
   })
   if (!parish) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Parish not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Parish not found'))
     return
   }
 
@@ -34,5 +37,7 @@ export async function createHealthCenter(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatHC(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(ok('Centro de salud creado correctamente', formatHC(created)))
 }

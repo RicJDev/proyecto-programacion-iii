@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import bcrypt from 'bcrypt'
@@ -9,9 +10,11 @@ import { formatUser } from './helpers'
 export async function createUser(req: Request, res: Response): Promise<void> {
   const parsed = createUserSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -23,9 +26,9 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     select: { id: true },
   })
   if (existing) {
-    res.status(constants.HTTP_STATUS_CONFLICT).json({
-      error: 'Email already in use',
-    })
+    res
+      .status(constants.HTTP_STATUS_CONFLICT)
+      .json(failed(constants.HTTP_STATUS_CONFLICT, 'Email already in use'))
     return
   }
 
@@ -45,5 +48,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     include: { roles: true },
   })
 
-  res.status(constants.HTTP_STATUS_CREATED).json(formatUser(created))
+  res
+    .status(constants.HTTP_STATUS_CREATED)
+    .json(ok('Usuario creado correctamente', formatUser(created)))
 }

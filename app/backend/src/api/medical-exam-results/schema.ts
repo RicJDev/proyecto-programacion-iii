@@ -8,7 +8,11 @@ export const createMedicalExamResultSchema = z.object({
 })
 
 export const updateMedicalExamResultSchema = z.object({
-  parameterId: z.coerce.number().int().positive('parameterId inválido').optional(),
+  parameterId: z.coerce
+    .number()
+    .int()
+    .positive('parameterId inválido')
+    .optional(),
   value: z.coerce.number({ message: 'El valor es inválido' }).optional(),
   date: z.coerce.date({ message: 'La fecha es inválida' }).optional(),
 })

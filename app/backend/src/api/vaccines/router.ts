@@ -1,5 +1,5 @@
-import { Router } from "express";
-import { getVaccines } from "./controller/getVaccines";
+import { Router } from 'express'
+import { getVaccines } from './controller/getVaccines'
 
 const router = Router()
 

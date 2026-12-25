@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -19,9 +20,9 @@ export async function getHealthCentersByBatch(
     select: { id: true, lotNumber: true },
   })
   if (!batch) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Batch not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Batch not found'))
     return
   }
 
@@ -38,7 +39,9 @@ export async function getHealthCentersByBatch(
             healthCenter: {
               parish: {
                 ...(parish ? { name: { equals: parish } } : {}),
-                ...(state ? { municipality: { state: { name: { equals: state } } } } : {}),
+                ...(state
+                  ? { municipality: { state: { name: { equals: state } } } }
+                  : {}),
               },
             },
           }
@@ -46,7 +49,9 @@ export async function getHealthCentersByBatch(
     },
     include: {
       healthCenter: {
-        include: { parish: { include: { municipality: { include: { state: true } } } } },
+        include: {
+          parish: { include: { municipality: { include: { state: true } } } },
+        },
       },
     },
   })
@@ -78,8 +83,10 @@ export async function getHealthCentersByBatch(
     }
   }
 
-  res.status(constants.HTTP_STATUS_OK).json({
-    batchCode: batch.lotNumber,
-    healthCenters: Array.from(byCenter.values()),
-  })
+  res.status(constants.HTTP_STATUS_OK).json(
+    ok('Centros de salud por lote obtenidos correctamente', {
+      batchCode: batch.lotNumber,
+      healthCenters: Array.from(byCenter.values()),
+    }),
+  )
 }

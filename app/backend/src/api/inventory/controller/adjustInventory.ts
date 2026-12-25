@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -12,17 +13,19 @@ export async function adjustInventory(
 ): Promise<void> {
   const id = parseId(req.params.inventoryId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid inventory id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid inventory id'))
     return
   }
 
   const parsed = adjustInventorySchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -31,9 +34,9 @@ export async function adjustInventory(
     select: { id: true, idHealthCenter: true, idBatch: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Inventory not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Inventory not found'))
     return
   }
 
@@ -48,12 +51,14 @@ export async function adjustInventory(
     })
   } catch (err) {
     if (err instanceof StockError) {
-      res.status(err.statusCode).json({ error: err.message })
+      res.status(err.statusCode).json(failed(err.statusCode, err.message))
       return
     }
     throw err
   }
 
   const updated = await prisma.inventory.findUnique({ where: { id }, include })
-  res.status(constants.HTTP_STATUS_OK).json(formatInventory(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Inventario ajustado correctamente', formatInventory(updated)))
 }

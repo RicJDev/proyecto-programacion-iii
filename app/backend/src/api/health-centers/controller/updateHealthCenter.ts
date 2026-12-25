@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,17 +12,21 @@ export async function updateHealthCenter(
 ): Promise<void> {
   const id = parseId(req.params.healthCenterId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid health center id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid health center id'),
+      )
     return
   }
 
   const parsed = updateHealthCenterSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -30,9 +35,9 @@ export async function updateHealthCenter(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Health center not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Health center not found'))
     return
   }
 
@@ -42,9 +47,9 @@ export async function updateHealthCenter(
     select: { id: true },
   })
   if (!parish) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Parish not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Parish not found'))
     return
   }
 
@@ -54,5 +59,7 @@ export async function updateHealthCenter(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatHC(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Centro de salud actualizado correctamente', formatHC(updated)))
 }

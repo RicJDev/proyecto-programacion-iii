@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -12,17 +13,19 @@ export async function updateShipment(
 ): Promise<void> {
   const id = parseId(req.params.shipmentId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid shipment id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid shipment id'))
     return
   }
 
   const parsed = updateShipmentSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -31,9 +34,9 @@ export async function updateShipment(
     include,
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Shipment not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Shipment not found'))
     return
   }
 
@@ -42,16 +45,23 @@ export async function updateShipment(
     ? normalizeShipmentStatus(parsed.data.status)
     : null
   if (parsed.data.status && !nextStatus) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Estatus de envío inválido',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, 'Estatus de envío inválido'),
+      )
     return
   }
 
   if (currentStatus === 'received' && nextStatus && nextStatus !== 'received') {
-    res.status(constants.HTTP_STATUS_CONFLICT).json({
-      error: 'No se puede modificar un envío que ya fue recibido',
-    })
+    res
+      .status(constants.HTTP_STATUS_CONFLICT)
+      .json(
+        failed(
+          constants.HTTP_STATUS_CONFLICT,
+          'No se puede modificar un envío que ya fue recibido',
+        ),
+      )
     return
   }
 
@@ -63,7 +73,9 @@ export async function updateShipment(
       const shipment = await tx.shipment.update({
         where: { id },
         data: {
-          ...(parsed.data.orderCode ? { orderCode: parsed.data.orderCode } : {}),
+          ...(parsed.data.orderCode
+            ? { orderCode: parsed.data.orderCode }
+            : {}),
           ...(parsed.data.senderName
             ? { senderName: parsed.data.senderName }
             : {}),
@@ -75,17 +87,24 @@ export async function updateShipment(
 
       if (shouldApplyStock) {
         for (const item of existing.shipmentItems) {
-          await increaseStock(tx, existing.idCenter, item.idBatch, item.quantity)
+          await increaseStock(
+            tx,
+            existing.idCenter,
+            item.idBatch,
+            item.quantity,
+          )
         }
       }
 
       return shipment
     })
 
-    res.status(constants.HTTP_STATUS_OK).json(formatShipment(updated))
+    res
+      .status(constants.HTTP_STATUS_OK)
+      .json(ok('Envío actualizado correctamente', formatShipment(updated)))
   } catch (err) {
     if (err instanceof StockError) {
-      res.status(err.statusCode).json({ error: err.message })
+      res.status(err.statusCode).json(failed(err.statusCode, err.message))
       return
     }
     throw err

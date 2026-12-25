@@ -1,3 +1,4 @@
+import { ok, failed } from '@utils/response'
 import { Request, Response } from 'express'
 import { constants } from 'node:http2'
 import { prisma } from '@config/client'
@@ -11,17 +12,19 @@ export async function updateMedicalExam(
 ): Promise<void> {
   const id = parseId(req.params.examId)
   if (id === null) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: 'Invalid exam id',
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(failed(constants.HTTP_STATUS_BAD_REQUEST, 'Invalid exam id'))
     return
   }
 
   const parsed = updateMedicalExamSchema.safeParse(req.body)
   if (!parsed.success) {
-    res.status(constants.HTTP_STATUS_BAD_REQUEST).json({
-      error: firstZodError(parsed.error),
-    })
+    res
+      .status(constants.HTTP_STATUS_BAD_REQUEST)
+      .json(
+        failed(constants.HTTP_STATUS_BAD_REQUEST, firstZodError(parsed.error)),
+      )
     return
   }
 
@@ -30,9 +33,9 @@ export async function updateMedicalExam(
     select: { id: true },
   })
   if (!existing) {
-    res.status(constants.HTTP_STATUS_NOT_FOUND).json({
-      error: 'Medical exam not found',
-    })
+    res
+      .status(constants.HTTP_STATUS_NOT_FOUND)
+      .json(failed(constants.HTTP_STATUS_NOT_FOUND, 'Medical exam not found'))
     return
   }
 
@@ -47,5 +50,7 @@ export async function updateMedicalExam(
     include,
   })
 
-  res.status(constants.HTTP_STATUS_OK).json(formatExam(updated))
+  res
+    .status(constants.HTTP_STATUS_OK)
+    .json(ok('Examen médico actualizado correctamente', formatExam(updated)))
 }
